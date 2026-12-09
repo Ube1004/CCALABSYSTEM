@@ -1,0 +1,2053 @@
+{# Student ID suggestions. combined=False -> value is the ID (name as label); combined=True -> value is "Name - ID" #}
+{% macro student_datalist(list_id, students, combined=False) %}
+<datalist id="{{ list_id }}">
+    {%- for s in students %}
+    {%- if combined %}
+    <option value="{{ s['BorrowerName'] }} - {{ s['SchoolID'] }}"></option>
+    {%- else %}
+    <option value="{{ s['SchoolID'] }}">{{ s['BorrowerName'] }}</option>
+    {%- endif %}
+    {%- endfor %}
+</datalist>
+{% endmacro %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Borrowing</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+
+</head>
+
+<body>
+<script src="{{ url_for('static', filename='js/html5-qrcode.min.js') }}"></script>
+<script src="{{ url_for('static', filename='script.js') }}" defer></script>
+
+
+<div class="container">
+
+
+<!-- ================= SIDEBAR ================= -->
+
+<div class="sidebar">
+
+    <div class="logo-header">
+
+        <img src="{{ url_for('static', filename='images/logo.png') }}" class="logo">
+
+        <h2 class="title">
+            SCIENCE LABORATORY IN<br>
+            CITY COLLEGE OF ANGELES
+        </h2>
+
+    </div>
+
+    {% if session['role'] == 'superAdmin' %}
+    <button class="menu-btn" onclick="location.href='notification'">🔔 Notifications{% if notif_count %} <span class="notif-badge" style="display:inline-block;min-width:20px;padding:1px 7px;margin-left:6px;border-radius:10px;background:#b3261e;color:#fff;font-size:12px;font-weight:700;text-align:center;">{{ notif_count }}</span>{% endif %}</button>
+    {% endif %}
+
+    <button class="menu-btn" onclick="location.href='dashboard'">
+        📊 Dashboard
+    </button>
+
+
+    <button class="menu-btn active">
+        📥 Borrowing
+    </button>
+
+
+    <button class="menu-btn" onclick="location.href='returning'">
+        🔄 Returning
+    </button>
+
+
+    <button class="menu-btn" onclick="location.href='broken'">
+        📋 Forms
+    </button>
+
+
+
+
+
+    <button class="menu-btn" onclick="location.href='documentation'">
+        📄 Documentation
+    </button>
+
+
+
+   <!-- USER PROFILE AT BOTTOM OF SIDEBAR -->
+    <div class="user-box">
+    <div class="profile-menu">
+
+        <button
+            type="button"
+            class="profile-icon"
+            onclick="toggleProfileMenu()"
+            aria-label="Toggle user profile menu"
+            aria-expanded="false">
+
+            <img
+                src="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6/svgs/solid/circle-user.svg"
+                alt="Profile"
+                width="48"
+                height="48"
+                style="filter: invert(72%) sepia(20%) saturate(700%) hue-rotate(65deg);">
+
+        </button>
+
+            <div class="profile-dropdown" id="profileDropdown">
+
+                <div class="profile-info">
+                    <p class="name">{{ session['username'] }}</p>
+                    
+                </div>
+
+                {% if session['role'] == 'superAdmin' %}
+
+                <button type="button" onclick="openForm('createAccount')">
+                    <i class="fa-solid fa-user-plus"></i>
+                    Create Account
+                </button>
+
+                <button type="button" onclick="manageAccount()">
+                    <i class="fa-solid fa-users-gear"></i>
+                    Manage Account
+                </button>
+
+                {% endif %}
+
+                <div class="dropdown-divider"></div>
+
+                <button
+                    type="button"
+                    class="logout-option"
+                    onclick="logout()">
+
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    Logout
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div> <!-- CLOSE SIDEBAR HERE -->
+
+
+
+<!-- ================= MAIN CONTENT ================= -->
+
+<div class="main">
+
+
+
+
+
+<div class="top-bar">
+
+
+    <button class="qr-btn" onclick="openForm('checkID')">
+
+        
+        📄 
+        Requisition Slip
+
+    </button>
+
+
+
+    <button class="top-btn" onclick="openForm('reservationForm')">
+
+        📅 Reservation Form
+
+    </button>
+
+
+
+    <button class="top-btn" onclick="openForm('breakageForm')">
+
+        ❌ Breakage Form
+
+    </button>
+
+
+
+    <button class="top-btn" onclick="openForm('requisitionForm')">
+        <img 
+        src="{{ url_for('static', filename='images/icon.png') }}"
+        class="qr-icon">
+         Borrowing Form
+
+    </button>
+
+
+</div>
+
+
+
+
+<!-- ================= LABORATORY INVENTORY ================= -->
+
+<div class="inventory-container">
+
+    <div class="inventory-header">
+        <h2>Laboratory Inventory</h2>
+        <p>
+            View and search available laboratory equipment, chemicals,
+            supplies, and other laboratory resources.
+        </p>
+    </div>
+
+    <!-- SEARCH BAR -->
+    <div class="inventory-search-container">
+        <i class="fas fa-search"></i>
+
+        <input
+            type="text"
+            id="inventorySearch"
+            placeholder="Search for an item..."
+            oninput="searchInventory()"
+        >
+    </div>
+
+    <!-- SEARCH RESULT -->
+    <p class="search-result" id="searchResult">
+        Showing all laboratory inventory items.
+    </p>
+
+    
+
+
+
+   {% set item_images = {
+    "ACTIVATED CHARCOAL 50G":  "images/activated_Charcoal_50g.png",
+    "BENZOIC ACID 200G":       "images/benzoic_acid_200g.png",
+    "CALCIUM CARBIDE 500G":    "images/calcium_carbide_500g.png",
+    "CALCIUM CHLORIDE (500G)": "images/calcium_chloride_500g.png",
+    "SODIUM CHLORIDE 1000ML":  "images/sodium_chloride_1000ml.png",
+
+    "AMMONIUM CARBONATE (60ML)":           "images/ammonium_carbonate_60ml.png",
+    "AMMONIUM CHLORIDE (1KG)":             "images/ammonium_chloride_1kg.png",
+    "BARIUM CHLORIDE 100ML":               "images/barium_chloride_100ml.png",
+    "BORAX 1 KILO":                        "images/borax_1_kilo.png",
+    "CONGO RED 100G":                      "images/congo_red_100g.png",
+    "FERRIC CHLORIDE":                     "images/ferric_chloride.png",
+    "GENTIAN/CRYSTAL VIOLET 100ML":        "images/gentian_crystal_violet_100ml.png",
+    "IODINE SOLUTION 100ML":               "images/iodine_solution_100ml.png",
+    "IODINE SOLUTION 50ML":                "images/iodine_solution_50ml.png",
+    "LEAD II":                             "images/lead_ii.png",
+    "MAGANESE DIOXIDE 50G":                "images/maganese_dioxide_50g.png",
+    "SALICYLIC ACID (100G)":               "images/salicylic_acid_100g.png",
+    "SALISYLIC ACID 100G":                 "images/salicylic_acid_100g.png",
+    "SODA ASH (NA2CO3)":                   "images/soda_ash_na2co3.png",
+    "SODIUM CARBONATE SODA ASH LIGHT":     "images/sodium_carbonate_soda_ash_light.png",
+    "SODIUM NITROPRUSSIDE 100ML":          "images/sodium_nitroprusside_100ml.png",
+    "ZINC MOSSY":                          "images/zinc_mossy.png",
+
+    "ALCOHOLIC IODINE 500ML":                      "images/alcoholic_iodine_500ml.png",
+    "CALCIUM HYDROXIDE 500ML":                     "images/calcium_hydroxide_500ml.png",
+    "CAUSTIC SODA (1KG)":                          "images/caustic_soda_1kg.png",
+    "DEODORIZED ALCOHOL PGA":                      "images/deodorized_alcohol_pga.png",
+    "ETHANOL 1000ML":                              "images/ethanol_1000ml.png",
+    "ETHANOL 500ML":                               "images/ethanol_500ml.png",
+    "ETHYL ALCOHOL 100ML":                         "images/ethyl_alcohol_100ml.png",
+    "FEHLING'S SOLUTION A 200ML":                  "images/fehlings_solution_a_200ml.png",
+    "FEHLING'S SOLUTION B 200ML":                  "images/fehlings_solution_b_200ml.png",
+    "N-HEXANE (500ML) ANALYTICAL":                 "images/n_hexane_500ml_analytical.png",
+    "PHENOL SOLUTION 120ML 3%":                    "images/phenol_solution_120ml_3.png",
+    "PURE METHANOL (1000ML)":                      "images/pure_methanol_1000ml.png",
+    "SODA LIME 500ML":                             "images/soda_lime_500ml.png",
+    "SODIUM HYDROXIDE (CAUSTIC SODA PEARL) 500G":  "images/sodium_hydroxide_caustic_soda_pearl_500g.png",
+    "SODIUM HYDROXIDE 250ML":                      "images/sodium_hydroxide_250ml.png",
+    "SODIUM HYDROXIDE 500ML":                      "images/sodium_hydroxide_500ml.png",
+    "SODIUM HYDROXIDE FLAKES 1000G":               "images/sodium_hydroxide_flakes_1000g.png",
+    "SULFURIC ACID":                               "images/sulfuric_acid.png",
+    "TOLLEN'S REAGENT 250ML":                      "images/tollens_reagent_250ml.png",
+
+    "ALCOHOL LAMP 100ML, GLASS":  "images/alcohol_lamp_100ml_glass.png",
+    "BEAKER 100ML":               "images/beaker_100ml.png",
+    "BEAKER 150ML":               "images/beaker_150ml.png",
+    "BEAKER 200ML":               "images/beaker_200ml.png",
+    "BEAKER 250ML":               "images/beaker_250ml.png",
+    "ERLENMEYER FLASK 250ML":     "images/erlenmeyer_flask_250ml.png",
+    "ERLENMEYER FLASK 500ML":     "images/erlenmeyer_flask_500ml.png",
+    "GRADUATED CYLINDER 100ML":   "images/graduated_cylinder_100ml.png",
+    "GRADUATED CYLINDER 10ML":    "images/graduated_cylinder_10ml.png",
+    "GRADUATED CYLINDER 250ML":   "images/graduated_cylinder_250ml.png",
+    "GRADUATED CYLINDER 25ML":    "images/graduated_cylinder_25ml.png",
+    "GRADUATED CYLINDER 500ML":   "images/graduated_cylinder_500ml.png",
+    "GRADUATED CYLINDER 50ML":    "images/graduated_cylinder_50ml.png",
+    "GRADUATED PIPETTE 10ML":     "images/graduated_pipette_10ml.png",
+    "STIRRING ROD 8MM":           "images/stirring_rod_8mm.png",
+    "TEST TUBE 16X150MM":         "images/test_tube_16x150mm.png",
+
+    "DYNAMIC CART":                            "images/dynamic_cart.png",
+    "EVAPORATING DISH 125ML":                  "images/evaporating_dish_125ml.png",
+    "EVAPORATING DISH 250ML":                  "images/evaporating_dish_250ml.png",
+    "EVAPORATING DISH 60ML":                   "images/evaporating_dish_60ml.png",
+    "INCLINED PLANE WOODEN":                   "images/inclined_plane_wooden.png",
+    "IRON RING(NEW)":                          "images/iron_ringnew.png",
+    "IRON RING(OLD)":                          "images/iron_ringold.png",
+    "IRON STAND":                              "images/iron_stand.png",
+    "METAL BALLS":                             "images/metal_balls.png",
+    "MORTAR AND PESTLE(BIG)":                  "images/mortar_and_pestlebig.png",
+    "MORTAR AND PESTLE(MEDIUM)":               "images/mortar_and_pestlemedium.png",
+    "MORTAR AND PESTLE(SMALL)":                "images/mortar_and_pestlesmall.png",
+    "PETRI DISH(BI)":                          "images/petri_dishbi.png",
+    "PETRI DISH(SMALL)":                       "images/petri_dishsmall.png",
+    "REFRACTION APPARATUS":                    "images/refraction_apparatus.png",
+    "SPRING BALANCE":                          "images/spring_balance.png",
+    "STOP WATCH(ANALOG)":                      "images/stop_watchanalog.png",
+    "STOP WATCH(DIGITAL)":                     "images/stop_watchdigital.png",
+    "TEST TUBE BRUSH":                         "images/test_tube_brush.png",
+    "TEST TUBE HOLDER":                        "images/test_tube_holder.png",
+    "TEST TUBE HOLES/ WOODEN":                 "images/test_tube_holes_wooden.png",
+    "TRIPLE BEAM BALANCE (BLUE)":              "images/triple_beam_balance_blue.png",
+    "TRIPLE BEAM BALANCE (BROWN)":             "images/triple_beam_balance_brown.png",
+    "ALCOHOL THERMOMETER":                     "images/alcohol_thermometer.png",
+    "AMMETER":                                 "images/ammeter.png",
+    "ANALYTICAL BALANCE":                      "images/analytical_balance.png",
+    "ASPIRATOR BULB BLUE":                     "images/aspirator_bulb_blue.png",
+    "ASPIRATOR BULB RED":                      "images/aspirator_bulb_red.png",
+    "BAR MAGNET":                              "images/bar_magnet.png",
+    "BUNSEN BURNER":                           "images/bunsen_burner.png",
+    "CHARGER (DIGITAL BALANCE)":               "images/charger_digital_balance.png",
+    "COMPOUND MICROSCOPE":                     "images/compound_microscope.png",
+    "CONDENSER":                               "images/condenser.png",
+    "CONNECTING WIRES AND WITH ALLIGATOR CLIPS": "images/connecting_wires_and_with_alligator_clips.png",
+    "CONVEX MIRROR":                           "images/convex_mirror.png",
+    "COPPER WIRE (2 ROLLS)":                   "images/copper_wire_2_rolls.png",
+    "CRUCIBLE CLAMP":                          "images/crucible_clamp.png",
+    "CRUCIBLE WITH COVER":                     "images/crucible_with_cover.png",
+    "DIGITAL BALANCE":                         "images/digital_balance.png",
+    "DISSECTING SET (RECTANGULAR)":            "images/dissecting_set_rectangular.png",
+    "DISSECTING SET (SQUARE)":                 "images/dissecting_set_square.png",
+    "DISTILLING FLASK":                        "images/distilling_flask.png",
+    "DYNAMOMETER":                             "images/dynamometer.png",
+    "ELECTROMAGNETISM KIT":                    "images/electromagnetism_kit.png",
+    "ELECTROSCOPE FLASK TYPE":                 "images/electroscope_flask_type.png",
+    "ELECTROSCOPE PITH BALL TYPE (3 SET)":     "images/electroscope_pith_ball_type_3_set.png",
+    "FLORENCE FLASK (250ML)":                  "images/florence_flask_250ml.png",
+    "FORCE TABLE":                             "images/force_table.png",
+    "FUNCTION GENERATOR":                      "images/function_generator.png",
+    "FUNNEL":                                  "images/funnel.png",
+    "GALVANOMETER":                            "images/galvanometer.png",
+    "GLASS SYRINGE":                           "images/glass_syringe.png",
+    "HOOKE'S LAW APPARATUS":                   "images/hookes_law_apparatus.png",
+    "HYDROMETER HEAVY":                        "images/hydrometer_heavy.png",
+    "HYDROMETER LIGHT (OLD AND NEW)":          "images/hydrometer_light_old_and_new.png",
+    "INCANDESCENT LIGHT":                      "images/incandescent_light.png",
+    "IRON CLAMP":                              "images/iron_clamp.png",
+    "LASER POINTER (NO BATTERY)":              "images/laser_pointer_no_battery.png",
+    "LIQUID SPECIFIC GRAVITY":                 "images/liquid_specific_gravity.png",
+    "MAGNETIC COMPASS":                        "images/magnetic_compass.png",
+    "MAGNETIC STIRRER":                        "images/magnetic_stirrer.png",
+    "MAGNIFYING GLASS":                        "images/magnifying_glass.png",
+    "MERCURY THERMOMETER":                     "images/mercury_thermometer.png",
+    "METER STICK":                             "images/meter_stick.png",
+    "MICRO-HEMATOCRIT CENTRIFUGE":             "images/micro_hematocrit_centrifuge.png",
+    "MICROMETER CALIPER":                      "images/micrometer_caliper.png",
+    "MULTIMETER":                              "images/multimeter.png",
+    "PIPETTE FILLER RED":                      "images/pipette_filler_red.png",
+    "PRISM":                                   "images/prism.png",
+    "PYCNOMETER 25ML":                         "images/pycnometer_25ml.png",
+    "PYCNOMETER 50ML":                         "images/pycnometer_50ml.png",
+    "RECTANGULAR GLASS PLATE":                 "images/rectangular_glass_plate.png",
+    "RUBBER STOPPER ASSORTED SIZE (BLACK)":    "images/rubber_stopper_assorted_size_black.png",
+    "RUBBER STOPPER ASSORTED SIZE (WHITE)":    "images/rubber_stopper_assorted_size_white.png",
+    "SINGLE PULLEY PLASTIC BLACK (BLACK)":     "images/single_pulley_plastic_black_black.png",
+    "SINGLE PULLEY PLASTIC BLACK (RED)":       "images/single_pulley_plastic_black_red.png",
+    "SLOTTED WEIGHTS":                         "images/slotted_weights.png",
+    "SONOMETER":                               "images/sonometer.png",
+    "SPHYGMOMANOMETER":                        "images/sphygmomanometer.png",
+    "STETHOSCOPE":                             "images/stethoscope.png",
+    "TAPE MEASURE":                            "images/tape_measure.png",
+    "TRIPOD (BLACK)":                          "images/tripod_black.png",
+    "TRIPOD (SILVER)":                         "images/tripod_silver.png",
+    "TUNING FORK":                             "images/tuning_fork.png",
+    "TUNING FORKS (NEW) (8 SET)":              "images/tuning_forks_new_8_set.png",
+    "U MAGNET":                                "images/u_magnet.png",
+    "VERNIER CALIPER":                         "images/vernier_caliper.png",
+    "VOLMETER":                                "images/volmeter.png",
+    "VOLUMETRIC FLASK":                        "images/volumetric_flask.png",
+    "VOLUMETRIC PIPETTE":                      "images/volumetric_pipette.png",
+    "WATCH GLASS":                             "images/watch_glass.png",
+    "WATERBATH":                               "images/waterbath.png",
+    "WEIGHING HANGER METAL (BLACK)":           "images/weighing_hanger_metal_black.png",
+    "WEIGHING HANGER METAL (SILVER)":          "images/weighing_hanger_metal_silver.png",
+    "WHEEL AND AXLE":                          "images/wheel_and_axle.png",
+
+    "GIANT HEART":              "images/giant_heart.png",
+    "HUMAN RESPIRATORY SYSTEM": "images/human_respiratory_system.png",
+    "HUMAN SKELETAL SYSTEM":    "images/human_skeletal_system.png",
+    "MUSCULAR FIGURE":          "images/muscular_figure.png",
+
+    "AIR CONDITIONER":   "images/air_conditioner.png",
+    "CEILING FAN":       "images/ceiling_fan.png",
+    "CHALK BOARD":       "images/chalk_board.png",
+    "DISPLAYED CABINETS":"images/displayed_cabinets.png",
+    "LIGHT BULBS":       "images/light_bulbs.png",
+    "MONOBLOCK STOOL":   "images/monoblock_stool.png",
+    "WHITE BOARD":       "images/white_board.png",
+
+    "FIRE EXTINGUISHER": "images/fire_extinguisher.png"
+} %}                
+{% set is_admin = session["role"] == "superAdmin" %}
+
+{# ===== One reusable table block for every category ===== #}
+{% macro category_block(css_class, title, rows, is_admin) %}
+<div class="inventory-category {{ css_class }}">
+
+    <div class="category-header">
+        <h3>{{ title }}</h3>
+        <span class="category-count">
+            <span class="category-visible-count">{{ rows | length }}</span> items
+        </span>
+    </div>
+
+    <div class="inventory-table-wrapper">
+        <table class="inventory-table">
+            <thead>
+                <tr>
+                    <th style="text-align:center;">Item</th>
+                    <th style="text-align:center;">Item Code</th>
+                    <th style="text-align:center;">Category</th>
+                    <th style="text-align:center;">Quantity</th>
+                    <th style="text-align:center;">Reserved</th>
+                    <th style="text-align:center;">Unit/Remarks</th>
+                    {% if is_admin %}
+                        <th style="text-align:center;">Action</th>
+                    {% endif %}
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in rows %}
+                    <tr>
+                   <td class="item-clickable"
+    title="Click to view image"
+    data-theme="{{ css_class }}"
+    data-name="{{ item['Type'] }}"
+    data-image="{{ url_for('static', filename=item_images.get(item['Type']|upper|trim, 'images/default.png')) }}">{{ item["Type"] }}</td>
+                        <td class="item-codes">
+                            {% set codes = item["Codes"] %}
+                            {% for c in codes[:5] %}<span class="code-chip">{{ c }}</span>{% endfor %}
+                            {% if codes|length > 5 %}
+                                <span class="code-extra" hidden>{% for c in codes[5:] %}<span class="code-chip">{{ c }}</span>{% endfor %}</span>
+                                <button type="button" class="code-toggle" data-more="{{ codes|length - 5 }}">+{{ codes|length - 5 }} more</button>
+                            {% endif %}
+                        </td>
+                        <td>{{ item["Category"] }}</td>
+                        <td>{{ item["Quantity"] }}</td>
+                        <td>{{ item["reservedItems"] }}</td>
+                        <td>{{ item["Remarks"] }}</td>
+                        {% if is_admin %}
+                            <td>
+                                <button class="modify-btn" onclick="openForm('modifyForm', '{{ item['ItemID'] }}')">
+                                    Modify
+                                </button>
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endmacro %}
+
+
+{# ===== Build the "OTHERS" list ===== #}
+{% set others = [] %}
+{% for item in items %}
+    {% if item["Class"] is none or item["Class"]|trim == "" or item["Class"] == "None" or item["Class"] == "NULL" or item["Class"] == "OTHERS" %}
+        {% set _ = others.append(item) %}
+    {% endif %}
+{% endfor %}
+
+
+{# ===== All categories ===== #}
+{{ category_block("category-nontoxic",  "🟢 Non-Toxic / Low-Hazard Chemicals", items | selectattr("Class", "equalto", "NON-TOXIC") | list, is_admin) }}
+{{ category_block("category-toxic",     "🟠 Toxic Chemicals",                  items | selectattr("Class", "equalto", "TOXIC CHEMICALS") | list, is_admin) }}
+{{ category_block("category-hazardous", "🔴 Hazardous Chemicals",              items | selectattr("Class", "equalto", "HAZARDOUS CHEMICALS") | list, is_admin) }}
+{{ category_block("category-glassware", "🔵 Glassware",                        items | selectattr("Class", "equalto", "GLASSWARE") | list, is_admin) }}
+{{ category_block("category-equipment", "🔵 Laboratory Equipment",             items | selectattr("Class", "equalto", "LABORATORY EQUIPMENT") | list, is_admin) }}
+{{ category_block("category-supplies",  "🟣 Laboratory Supplies",              items | selectattr("Class", "equalto", "LABORATORY SUPPLIES") | list, is_admin) }}
+{{ category_block("category-slides",    "🟡 Prepared Slides",                  items | selectattr("Class", "equalto", "PREPARED SLIDES") | list, is_admin) }}
+{{ category_block("category-models",    "🟤 Laboratory Models",                items | selectattr("Class", "equalto", "LABORATORY MODELS") | list, is_admin) }}
+{{ category_block("category-facility",  "⚪ Facility / Furniture",             items | selectattr("Class", "equalto", "FACILITY") | list, is_admin) }}
+{{ category_block("category-safety",    "🔵 Safety Equipment",                 items | selectattr("Class", "equalto", "SAFETY EQUIPMENT") | list, is_admin) }}
+{{ category_block("category-others",    "⚫ OTHERS",                           others, is_admin) }}
+
+
+<!-- ================= ITEM IMAGE POP-UP ================= -->
+<!-- ================= ITEM IMAGE POP-UP ================= -->
+<div id="itemImageModal" class="item-modal"
+     data-default="{{ url_for('static', filename='images/default.png') }}">
+    <div class="item-modal-content">
+        <button type="button" class="item-modal-close" aria-label="Close">&times;</button>
+        <h4 id="itemModalTitle"></h4>
+        <img id="itemModalImg" src="" alt="">
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <!-- ================= NO RESULT ================= -->
+
+    <div id="noInventoryResult">
+
+        <i class="fas fa-search"></i>
+
+        <strong>No matching item found.</strong>
+
+        <p>
+            Try searching for another laboratory equipment,
+            chemical, supply, slide, or model.
+        </p>
+
+    </div>
+
+</div>
+
+<style>
+    .item-codes { text-align:left; max-width:340px; }
+    .code-chip { display:inline-block; margin:2px 4px 2px 0; padding:2px 8px; border-radius:10px;
+                 background:rgba(128,128,128,.18); font-size:12px; font-family:monospace; white-space:nowrap; }
+    .code-extra[hidden] { display:none; }
+    .code-toggle { margin:2px 0; padding:2px 8px; border-radius:10px; border:1px solid #999; background:none;
+                   font-size:12px; cursor:pointer; color:inherit; }
+
+    .res-item { display:grid; grid-template-columns: minmax(0,1.6fr) 80px minmax(0,1.2fr); gap:6px; margin-bottom:8px; }
+    .res-item input { width:100%; box-sizing:border-box; margin:0; }
+    .res-item .stock-line { grid-column:1 / -1; order:99; }
+    .res-item-head { display:grid; grid-template-columns: minmax(0,1.6fr) 80px minmax(0,1.2fr); gap:6px; font-size:12px; opacity:.75; margin-bottom:4px; }
+    #borrowForm .role-note { font-size:12px; opacity:.75; margin:2px 0 8px; }
+    #borrowForm select { padding:8px; border-radius:6px; }
+    #borrowForm .req-hint { font-size:12px; opacity:.75; margin:6px 0 10px; }
+</style>
+
+<!-- ================= BORROW FORM MODAL ================= -->
+<!-- Same layout as the requisition form, plus the borrower's role. -->
+
+<div id="borrowForm" class="modal">
+
+    <div class="modal-content large-form">
+
+        <span class="close" onclick="closeForm('borrowForm')">&times;</span>
+
+        <div class="form-header">
+
+    <img src="{{ url_for('static', filename='images/logo(1).png') }}"
+         class="form-logo"
+         alt="City College of Angeles Logo">
+
+
+            <h2>CITY COLLEGE OF ANGELES</h2>
+
+            <h2>
+                Institute of Education, Arts and Sciences
+            </h2>
+
+            <h3>SCIENCE LABORATORY</h3>
+
+            <h4>BORROWER'S FORM</h4>
+
+        </div>
+
+
+        <div class="col">
+
+            <label>Name:</label>
+
+            <input
+                type="text"
+                id="Name"
+                required
+                name="Name"
+                data-validate="name"
+                placeholder="Enter full name">
+
+        </div>
+
+
+        <div class="col">
+
+            <label>Email:</label>
+
+            <input
+                type="email"
+                id="Email"
+                name="Email"
+                placeholder="Enter email address">
+
+        </div>
+
+
+        <div class="row">
+
+            <div class="col">
+
+                <label>Role:</label>
+
+                <select id="Role" onchange="applyRoleRules()">
+                    <option value="Student">Student</option>
+                    <option value="Teacher">Teacher / Professor</option>
+                    <option value="Others">Others</option>
+                </select>
+
+            </div>
+
+
+            <div class="col">
+
+                <label id="idLabel">Student ID:</label>
+
+                <input
+                    type="text"
+                    id="StudentID"
+                    name="StudentID"
+                    placeholder="Enter student ID"
+                    required>
+
+                <small id="roleNote" style="font-size:12px;opacity:.75;"></small>
+
+            </div>
+
+
+            <div class="col">
+
+                <label>Institute:</label>
+
+                <input
+                    type="text"
+                    id="Institute"
+                    name="Institute"
+                    placeholder="Enter institute">
+
+            </div>
+
+
+
+        <div class="col">
+
+            <label>Contact No.:</label>
+
+            <input
+                type="tel"
+                id="Contact"
+                name="Contact"
+                data-validate="phone"
+                inputmode="numeric"
+                placeholder="09XXXXXXXXX"
+                pattern="09[0-9]{9}"
+                maxlength="11"
+                required>
+
+        </div>
+
+
+
+
+        <div class="row">
+
+            <div class="col">
+
+                <label>Date Borrowed:</label>
+
+                <input
+                    type="date"
+                    id="dateBorrowed"
+                required>
+                <label>Time Borrowed:</label>
+                <input
+                    type="time"
+                    id="dateTimeBorrowed">
+                    
+
+            </div>
+
+
+            <div class="col">
+
+                <label>Date of Return:</label>
+
+                <input
+                    type="date"
+                    id="dateReturn"
+                required>
+                <label>Time of Return:</label>
+
+                <input
+                    type="time"
+                    id="dateTimeReturn">
+
+            </div>
+
+        </div>
+
+
+        <div class="col">
+
+            <label>Approved by:</label>
+
+            <input
+                type="text"
+                id="approvedBy"
+                required
+                data-validate="name"
+                placeholder="Enter approving person">
+            
+           
+        </div>
+        <div class="col">
+        <label>Remarks:</label>
+         <input
+                type="text"
+                id="remarks"
+                placeholder="Enter Reasonings">
+        </div>
+    </div>
+
+        <div class="col">
+
+            <label>Item Borrowing:</label>
+
+            <div class="item-box" id="itemBox">
+                <!-- scanned items will appear here -->
+            </div>
+
+        </div>
+
+
+        <div class="button-group">
+            <button
+                type="button"
+                class="scan-btn"
+                onclick="startScanner()">
+                Scan Items
+            </button>
+
+            <button
+                type="button"
+                class="scan-btn"
+                onclick="openManualAdd()">
+                Manual Add
+            </button>
+        </div>
+
+
+            <button
+                class="confirm-btn"
+                onclick="if (!validateBorrowForm()) return; confirmborrow(borrowData)"
+                id="confirmBtn"
+                style="display:block">
+                Confirm Borrow
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+<!-- ================= MANUAL ADD (search + dropdown) ================= -->
+<style>
+    #manualAddModal { z-index: 3000; }
+    #manualAddModal .manual-options { list-style:none; margin:8px 0 0; padding:0; max-height:300px; overflow-y:auto;
+        border:1px solid rgba(128,128,128,.4); border-radius:8px; text-align:left; font-size:14px; }
+    #manualAddModal .manual-options li { padding:8px 12px; cursor:pointer; display:flex; justify-content:space-between; gap:10px; }
+    #manualAddModal .manual-options li:hover,
+    #manualAddModal .manual-options li.active { background:rgba(70,130,255,.18); }
+    #manualAddModal .manual-options li.disabled { opacity:.45; cursor:not-allowed; background:none; }
+    #manualAddModal .manual-options small { opacity:.9; white-space:nowrap; font-weight:600; }
+    #manualAddModal .manual-options li.disabled { opacity:.6; }
+    #manualAddModal .manual-detail { flex-basis:100%; font-size:12px; opacity:.85; font-family:monospace; line-height:1.5; }
+    #manualAddModal .tag-ok { color:#2e9e57; }
+    #manualAddModal .tag-no { color:#d9534f; }
+    #manualAddModal .tag-added { color:#999; }
+    #manualAddModal #manualSearch { width:100%; box-sizing:border-box; }
+</style>
+<div id="manualAddModal" class="modal">
+    <div class="modal-content form-container">
+        <span class="close" onclick="closeForm('manualAddModal')">&times;</span>
+        <h3>Add item (MUST ENTER THE EXACT CODE)</h3>
+        <input type="text" id="manualSearch" placeholder="SEARCH FOR THE ITEM AND ENTER THE EXACT CODE ex: ET003" autocomplete="off">
+        <small id="manualCount" style="display:block;margin-top:6px;opacity:.8;"></small>
+        <ul id="manualOptions" class="manual-options"></ul>
+    </div>
+</div>
+
+<!--Camera Form-->
+<div id="cameraForm" class="modal">
+    <div class="modal-content form-container">
+
+        <span class="close" onclick="stopScanner()">&times;</span>
+
+        <div class="reader-wrap">
+            <div id="reader"></div>
+            <div id="scanOverlay" class="scan-overlay"></div>
+        </div>
+
+        <div id="scanFeedback" class="scan-feedback"></div>
+        <ul id="scannedList" class="scanned-list"></ul>
+
+        <button
+            type="button"
+            class="scan-btn"
+            onclick="stopScanner(qrscanform)">
+            Stop Scanner
+        </button>
+
+    </div>
+</div>
+
+<!-- ================= QR SCANNER MODAL ================= -->
+
+<div id="qrModal" class="qr-modal">
+
+    <div class="qr-content">
+
+        <span
+            class="close-btn"
+            onclick="closeScanner()">
+            &times;
+        </span>
+
+        <h3>Scan QR Code</h3>
+
+        
+
+    </div>
+
+</div>
+
+
+<!-- ================= NOTICE POPUP ================= -->
+
+<div popover id="mydiv">
+
+    <h2>Notice!</h2>
+
+    <hr>
+
+    <p>
+        Please insert the required information first.
+    </p>
+
+    <button
+        popovertarget="mydiv"
+        popovertargetaction="hide">
+        Close
+    </button>
+</div>
+</div>
+
+
+<!-- ================= RESERVATION FORM ================= -->
+
+
+
+<div id="reservationForm" class="modal">
+
+    <div class="modal-content form-container">
+
+        <span class="close" onclick="closeForm('reservationForm')">&times;</span>
+
+ <div class="form-header">
+
+    <img src="{{ url_for('static', filename='images/logo(1).png') }}"
+         class="form-logo"
+         alt="City College of Angeles Logo">
+
+            <h2>CITY COLLEGE OF ANGELES</h2>
+
+            <h2>
+                Institute of Education, Arts and Sciences
+            </h2>
+
+            <h3>SCIENCE LABORATORY</h3>
+
+            <h4>RESERVATION FORM</h4>
+
+        </div>
+
+
+
+<form action="/saveReservation" method="POST">
+
+    <div class="row">
+        <div class="col">
+            <label>School ID:</label>
+            <input
+                type="text"
+                name="SchoolID"
+                list="studentIDs"
+                autocomplete="off"
+                placeholder="Type to search student ID"
+                required>
+
+            {{ student_datalist('studentIDs', students) }}
+
+            <label>Nature of Activity:</label>
+            <input
+                id="natureOfActivity"
+                name="activity"
+                type="text"
+                placeholder="Enter nature of activity"
+                required>
+        </div>
+
+        <div class="col">
+            <label>Date Filed:</label>
+            <input
+                id="dateFiled"
+                name="dateFiled"
+                type="date"
+                required>
+            
+            <label>Date of Activity:</label>
+            <input type="date" name="dateOfUse" required>
+
+            <label>Expected Return:</label>
+            <input type="date" name="expectedReturn" required>
+
+        </div>
+    </div>
+
+    <div class="col">
+        <label>Objective:</label>
+        <input
+            id="objectives"
+            name="objective"
+            type="text"
+            placeholder="Enter objective">
+    </div>
+
+    <table border="1" width="10%" cellspacing="0" cellpadding="5">
+        <thead>
+            <tr>
+                
+                <th>Start Time</th>
+                <th>End Time</th>
+                <th>Year &amp; Section</th>
+                <th>Number of Students</th>
+                <th>Materials / Equipment Needed</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr>
+                
+
+                <td>
+                    <input type="time" name="time" required>
+                </td>
+
+                <td>
+                    <input type="time" name="endTime" required>
+                </td>
+
+                <td>
+                    <input
+                        id="yearAndSection"
+                        name="yearAndSection"
+                        type="text"
+                        required>
+                </td>
+
+                <td>
+                    <input
+                        type="number"
+                        name="numberOfStudent"
+                        min="1"
+                        required>
+                </td>
+
+                <td>
+                    <div class="res-item-head"><span>Item</span><span>Qty</span><span>Remarks</span></div>
+                    <div id="numOfItems">
+                        <div class="res-item">
+                            <input type="text" name="item[]" list="itemNames" placeholder="Enter item name" autocomplete="off" required>
+                            <input type="number" name="qty[]" min="1" max="500" value="1" title="Quantity" required>
+                            <input type="text" name="itemRemarks[]" placeholder="Remarks (optional)">
+                        </div>
+                    </div>
+
+                    <datalist id="itemNames">
+                        {% for name in items|map(attribute='Type')|unique %}
+                        <option value="{{ name }}"></option>
+                        {% endfor %}
+                    </datalist>
+
+                    <button type="button" onclick="addReservationItem()">+ Add</button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div id="reservationConflict" class="res-conflict" style="display:none;"></div>
+
+    <div class="col">
+        <label>Teacher in Charge:</label>
+        <input
+            id="teacherInCharge"
+            name="teacher"
+            type="text"
+            placeholder="Enter teacher's name"
+            data-validate="name"
+            required>
+    </div>
+
+    <div class="col">
+        <label>Approved By:</label>
+        <input
+            id="resApprovedBy"
+            name="ApprovedBy"
+            type="text"
+            placeholder="Enter approving person's name"
+            data-validate="name"
+            required>
+    </div>
+
+    <button type="submit">Submit Reservation</button>
+
+</form>
+
+
+    </div>
+
+</div>
+
+<!---RESERVATION SUMMARY-->
+<div id="reservationSummary" class="modal">
+    <div class="modal-content form-container">
+
+        <span class="close"
+              onclick="closeForm('reservationSummary')">
+            &times;
+        </span>
+
+        <div id="printableReservation">
+
+            <div class="form-header">
+                <img
+                    src="{{ url_for('static', filename='images/logo(1).png') }}"
+                    class="form-logo"
+                    alt="CCA Logo">
+
+                <h2>CITY COLLEGE OF ANGELES</h2>
+                <h3>Institute of Education, Arts and Sciences</h3>
+                <h3>SCIENCE LABORATORY</h3>
+                <h4>RESERVATION FORM</h4>
+            </div>
+
+            <p><b>School ID:</b> <span id="sumSchoolID"></span></p>
+            <p><b>Date Filed:</b> <span id="sumDateFiled"></span></p>
+            <p><b>Nature of Activity:</b> <span id="sumActivity"></span></p>
+            <p><b>Objective:</b> <span id="sumObjective"></span></p>
+
+            <table border="1" width="100%" cellspacing="0" cellpadding="5">
+                <thead>
+                    <tr>
+                        <th>Date of Activity</th>
+                        <th>Time</th>
+                        <th>Year & Section</th>
+                        <th>Number of Students</th>
+                        <th>Materials / Equipment Needed</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td id="sumDateOfUse"></td>
+                        <td id="sumTime"></td>
+                        <td id="sumYearSection"></td>
+                        <td id="sumStudents"></td>
+                        <td id="sumItems"></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p><b>Expected Return:</b> <span id="sumExpectedReturn"></span></p>
+            <p><b>Teacher in Charge:</b> <span id="sumTeacher"></span></p>
+            <p><b>Approved By:</b> <span id="sumApprovedBy"></span></p>
+
+        </div>
+
+        <div class="summary-actions">
+            <button type="button" onclick="printSummary()">
+                Print Reservation
+            </button>
+
+            <button type="button"
+                    onclick="closeForm('reservationSummary')">
+                Confirm
+            </button>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- ================= BREAKAGE FORM ================= -->
+
+<div id="breakageForm" class="modal">
+    <div class="modal-content large-form">
+
+        <span class="close" onclick="closeForm('breakageForm')">&times;</span>
+
+        <div class="form-header">
+            <img src="{{ url_for('static', filename='images/logo(1).png') }}"
+                 class="form-logo"
+                 alt="City College of Angeles Logo">
+
+            <h2>CITY COLLEGE OF ANGELES</h2>
+            <h2>Institute of Education, Arts and Sciences</h2>
+            <h3>SCIENCE LABORATORY</h3>
+            <h4>BREAKAGE FORM</h4>
+        </div>
+
+        <form action="{{ url_for('saveBreakage') }}" method="POST">
+
+            <div class="row">
+                <div class="col">
+                    <label>Subject:</label>
+                    <input type="text" name="subject"
+                           placeholder="Enter subject" required>
+
+                    <label>Group No.:</label>
+                    <input type="text" name="groupNo"
+                           placeholder="Enter group number">
+
+                    <label>Schedule:</label>
+                    <input type="text" name="schedule"
+                           placeholder="Enter schedule">
+                </div>
+
+                <div class="col">
+                    <label>Instructor's Name &amp; Signature:</label>
+                    <input type="text" name="instructor" data-validate="name"
+                           placeholder="Enter instructor's name" required>
+
+                    <label>Course &amp; Section:</label>
+                    <input type="text" name="courseSection"
+                           placeholder="Enter course and section" required>
+
+                    <label>Date:</label>
+                    <input type="date" name="date" required>
+
+                    <label>Expected Date to Pay:</label>
+                    <input type="date" name="expectedPayDate" required>
+                </div>
+            </div>
+
+            <h4>Group Members and Student Numbers</h4>
+
+            <button type="button"
+                    class="add-member-btn"
+                    onclick="addInput('members', 'text', 'member[]', 'Student', 'Name & Student No. ', '405px', undefined, 'studentMembers')">
+                + Add Student
+            </button>
+
+            {{ student_datalist('studentMembers', students, combined=True) }}
+
+            <div class="members" id="members">
+                <input type="text" name="member[]" list="studentMembers" autocomplete="off"
+                       placeholder="Name & Student No. 1" required>
+                <input type="text" name="member[]" list="studentMembers" autocomplete="off"
+                       placeholder="Name & Student No. 2">
+            </div>
+
+            <div class="breakage-table-wrapper">
+                <table class="breakage-table">
+                    <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Item Code</th>
+                                <th>Item Description</th>
+                                <th>Remarks</th>
+                                <th>Unit Cost</th>
+                               
+                            </tr>
+                        </thead>
+
+                    <tbody id="breakageItems">
+    <tr>
+        <td>
+            <input type="text" name="item[]" placeholder="Item" required>
+        </td>
+        <td>
+            <input
+    type="text"
+    name="itemCode[]"
+    placeholder="Item code"
+    onblur="checkBreakageItemCode(this)"
+    required
+>
+        </td>
+        <td>
+            <input type="text" name="description[]" placeholder="Item description">
+        </td>
+        <td>
+            <input type="text" name="remarks[]" placeholder="Remarks">
+        </td>
+        <td>
+            <input type="number" name="unitCost[]" min="0" step="0.01" value="0" required>
+        </td>
+    </tr>
+</tbody>
+                </table>
+            </div>
+
+            <button type="button"
+                    class="breakage-add-btn"
+                    onclick="addBreakageItem()">
+                + Add Item
+            </button>
+
+            <div class="signatures">
+                <div>
+                    <p>Prepared by:</p>
+                    <input type="text" name="preparedBy" data-validate="name"
+                           placeholder="Laboratory Custodian" required>
+                    <small>Laboratory Custodian</small>
+                </div>
+
+                <div>
+                    <p>Signature of Group Leader:</p>
+                    <input type="text" name="groupLeader" data-validate="name"
+                           placeholder="Group Leader" required>
+                </div>
+            </div>
+
+            <button type="submit">Submit Report</button>
+
+        </form>
+    </div>
+</div>
+
+
+
+
+<!-- ================= BREAKAGE SUMMARY (printable) ================= -->
+
+<div id="breakageSummary" class="modal">
+    <div class="modal-content form-container">
+
+        <span class="close" onclick="location.href='{{ url_for('broken') }}'">&times;</span>
+
+        <style>
+            #printableBreakage .bk-meta { width: 100%; margin: 12px 0; border-collapse: collapse; }
+            #printableBreakage .bk-meta td { border: none; padding: 3px 6px; vertical-align: top; }
+            #printableBreakage .bk-sign { display: flex; justify-content: space-between; gap: 20px; margin-top: 50px; }
+            #printableBreakage .bk-sign > div { flex: 1; text-align: center; }
+            #printableBreakage .bk-sign .bk-name { min-height: 18px; font-weight: bold; }
+            #printableBreakage .bk-sign .bk-line { border-top: 1px solid #000; padding-top: 4px; font-size: 12px; }
+        </style>
+
+        <div id="printableBreakage">
+
+            <div class="form-header">
+                <img src="{{ url_for('static', filename='images/logo(1).png') }}"
+                     class="form-logo"
+                     alt="CCA Logo">
+
+                <h2>CITY COLLEGE OF ANGELES</h2>
+                <h3>Institute of Education, Arts and Sciences</h3>
+                <h3>SCIENCE LABORATORY</h3>
+                <h4>BREAKAGE FORM</h4>
+            </div>
+
+            <table class="bk-meta">
+                <tr>
+                    <td><b>Subject:</b> <span id="sumBkSubject"></span></td>
+                    <td><b>Instructor:</b> <span id="sumBkInstructor"></span></td>
+                </tr>
+                <tr>
+                    <td><b>Group No.:</b> <span id="sumBkGroupNo"></span></td>
+                    <td><b>Course &amp; Section:</b> <span id="sumBkCourse"></span></td>
+                </tr>
+                <tr>
+                    <td><b>Schedule:</b> <span id="sumBkSchedule"></span></td>
+                    <td><b>Date:</b> <span id="sumBkDate"></span></td>
+                </tr>
+                <tr>
+                    <td colspan="2"><b>Expected Date to Pay:</b> <span id="sumBkPayDate"></span></td>
+                </tr>
+            </table>
+
+            <p><b>Group Members and Student Numbers</b></p>
+            <ol id="sumBkMembers"></ol>
+
+            <table border="1" width="100%" cellspacing="0" cellpadding="5">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Item Code</th>
+                        <th>Item Description</th>
+                        <th>Remarks</th>
+                        <th>Unit Cost</th>
+                    </tr>
+                </thead>
+                <tbody id="sumBkItems"></tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="4" style="text-align:right;"><b>Total</b></td>
+                        <td id="sumBkTotal" style="text-align:right;"></td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <div class="bk-sign">
+                <div>
+                    <div class="bk-name" id="sumBkPrepared"></div>
+                    <div class="bk-line">Prepared by (Laboratory Custodian)</div>
+                </div>
+                <div>
+                    <div class="bk-name" id="sumBkLeader"></div>
+                    <div class="bk-line">Signature of Group Leader</div>
+                </div>
+                <div>
+                    <div class="bk-name" id="sumBkInstructorSign"></div>
+                    <div class="bk-line">Instructor's Name &amp; Signature</div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="summary-actions">
+            <button type="button" onclick="printBreakage()">
+                Print Breakage Form
+            </button>
+
+            <button type="button" onclick="location.href='{{ url_for('broken') }}'">
+                Confirm
+            </button>
+        </div>
+
+    </div>
+</div>
+
+
+
+<!-- ================= REQUISITION FORM ================= -->
+
+<div id="requisitionForm" class="modal">
+
+    <div class="modal-content form-container">
+
+        <span
+            class="close"
+            onclick="closeForm('requisitionForm')">
+            &times;
+        </span>
+
+
+<div class="form-header">
+
+    <img src="{{ url_for('static', filename='images/logo(1).png') }}"
+         class="form-logo"
+         alt="City College of Angeles Logo">
+
+
+            <h2>CITY COLLEGE OF ANGELES</h2>
+
+            <h2>
+                Institute of Education, Arts and Sciences
+            </h2>
+
+            <h3>SCIENCE LABORATORY</h3>
+
+            <h4>REQUISITION FORM</h4>
+
+        </div>
+
+
+        <form method="POST" action="{{ url_for('submit_requisition') }}">
+
+            <!-- Top Information -->
+
+            <div class="row">
+    <div class="col">
+        <label>Course/Section:</label>
+        <input type="text" name="CourseSection" required>
+    </div>
+
+    <div class="col">
+        <label>Experiment No.:</label>
+        <input type="text" name="ExperimentNo">
+    </div>
+</div>
+
+<div class="row">
+    <div class="col">
+        <label>Group No.:</label>
+        <input type="text" name="GroupNo">
+    </div>
+
+    <div class="col">
+        <label>Title:</label>
+        <input type="text" name="Title">
+    </div>
+</div>
+
+<div class="row">
+    <div class="col">
+        <label>Group Leader & Student No.:</label>
+        <input type="text" name="GroupLeader" required>
+    </div>
+
+    <div class="col">
+        <label>Date Borrowed:</label>
+        <input type="date" name="DateBorrowed" required>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col">
+        <label>Expected Return Date:</label>
+        <input type="date" name="ExpectedReturnDate" required>
+    </div>
+</div>
+
+
+            <!-- Members -->
+
+           <div class="col">
+    <label>Member Name & Student No.:</label>
+</div>
+
+
+
+<button type="button"
+        class="add-member-btn"
+        onclick="addInput('requisitionMembers', 'text', 'member[]', 'Student', 'Name & Student No. ', '405px')">
+    + Add Student
+</button>
+
+<div class="members" id="requisitionMembers">
+    <input type="text" name="member[]" placeholder="Name & Student No. 1" required>
+    <input type="text" name="member[]" placeholder="Name & Student No. 2">
+</div>
+
+
+            <!-- Requisition Table -->
+
+<button type="button"
+        class="add-member-btn"
+        onclick="addRequisitionRow()">
+    + Add Item
+</button>
+
+<p class="req-hint">
+    Search or pick a material, then type or scan the item code of each unit you are taking.
+    Pick a code from the dropdown or type it, and use "+ Add code" for more units. Quantity counts the valid codes automatically. Borrowed or unavailable materials are greyed out.
+</p>
+
+            <table border="1" width="100%" cellspacing="0" cellpadding="5">
+    <thead>
+        <tr>
+            <th>Quantity</th>
+            <th>Instruments / Apparatus / Materials</th>
+            <th>Description</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {# rows are built by JS: addRequisitionRow() #}
+    </tbody>
+</table>
+
+         
+
+
+            <!-- Bottom Information -->
+
+            <div class="col">
+
+                <label>Noted by:</label>
+
+                <input
+                    type="text"
+                    name="NotedBy"
+                    placeholder="Instructor Name"
+                    data-validate="name">
+
+            </div>
+
+
+            <div class="col">
+
+                <label>Received by:</label>
+
+                <input
+                    type="text"
+                    name="ReceivedBy"
+                    placeholder="Student Name"
+                    data-validate="name">
+
+            </div>
+
+
+            <div class="col">
+
+                <label>Issued by:</label>
+
+                <input
+                    type="text"
+                    name="IssuedBy"
+                    placeholder="Laboratory Assistant Name"
+                    data-validate="name">
+
+            </div>
+
+
+            <button type="submit">
+                Submit
+            </button>
+
+            <button type="button" onclick="printRequisition()">
+                Print
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+
+
+
+<!-- ===== Requisition: materials data, styles, QR scanner ===== -->
+
+<script>
+    // [{name, available, borrowed, total}, ...] built by Flask (get_requisition_materials)
+    window.REQ_MATERIALS = {{ materials|tojson }};
+</script>
+
+<style>
+    #requisitionForm .req-hint { font-size: 12px; opacity: 0.75; margin: 6px 0 10px; }
+    #requisitionForm .req-combo { position: relative; }
+    #requisitionForm .req-material-search { width: 100%; box-sizing: border-box; }
+    .req-options {
+        position: fixed; z-index: 5000; box-sizing: border-box;
+        max-height: 220px; overflow-y: auto; margin: 2px 0 0; padding: 0; list-style: none;
+        background: #fff; color: #222; border: 1px solid #bbb; border-radius: 6px;
+        box-shadow: 0 6px 16px rgba(0,0,0,0.2); text-align: left; font-size: 13px;
+    }
+    .req-options li { padding: 7px 10px; cursor: pointer; }
+    .req-options li:hover,
+    .req-options li.active { background: #e8f0fe; }
+    .req-options li.disabled,
+    .req-options li.disabled:hover {
+        color: #999; background: #f5f5f5; cursor: not-allowed;
+    }
+    #requisitionForm input[name="quantity"] { width: 70px; background: rgba(128,128,128,0.15); }
+    #requisitionForm .req-codes { margin-top: 8px; }
+    .res-conflict { margin: 10px 0; padding: 10px 12px; border-radius: 6px; font-size: 14px; }
+    .res-conflict.bad { background: #fdecea; border: 1px solid #c62828; color: #7f1d1d; }
+    .res-conflict.good { background: #e3f2e5; border: 1px solid #2e7d32; color: #1b5e20; }
+    .res-conflict ul { margin: 6px 0 0 18px; padding: 0; }
+    #requisitionForm .req-code-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
+    #requisitionForm .req-code-line { display: flex; gap: 6px; align-items: center; }
+    #requisitionForm .req-code-line input { flex: 1 1 auto; min-width: 120px; }
+    #requisitionForm .req-code-line input.ok  { border: 1px solid #2e7d32; background: #e3f2e5; color: #1b5e20; }
+    #requisitionForm .req-code-line input.err { border: 1px solid #c62828; background: #fdecea; }
+    #requisitionForm .req-remove-line {
+        width: auto; border: none; background: none; color: #c62828;
+        cursor: pointer; font-size: 18px; line-height: 1; padding: 0 8px; margin: 0;
+    }
+    #requisitionForm .req-code-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    #requisitionForm .req-code-actions button { width: auto; padding: 6px 12px; cursor: pointer; }
+    #requisitionForm button[type="submit"]:disabled { opacity: 0.5; cursor: not-allowed; }
+    #requisitionForm .req-msg { display: block; margin-top: 4px; font-size: 12px; min-height: 14px; }
+    #requisitionForm .req-msg.ok  { color: #2e7d32; }
+    #requisitionForm .req-msg.err { color: #c62828; }
+</style>
+
+<div id="reqScanModal" class="modal" style="z-index: 3000;">
+    <div class="modal-content form-container">
+
+        <span class="close" onclick="stopRequisitionScan()">&times;</span>
+
+        <h3 id="reqScanTitle">Scan item QR code</h3>
+
+        <div id="reqReader" style="width: 100%;"></div>
+
+        <p id="reqScanFeedback" class="scan-feedback"></p>
+
+        <button type="button" class="scan-btn" onclick="stopRequisitionScan()">
+            Done
+        </button>
+
+    </div>
+</div>
+
+
+
+<!--Modify Items*/-->
+<div id="modifyForm" class="modal">
+
+    <div class="modal-content large-form">
+
+        <span class="close" onclick="closeForm('modifyForm')">&times;</span>
+
+        <div class="form-header">
+                            <img
+                    src="{{ url_for('static', filename='images/logo(1).png') }}"
+                    class="form-logo"
+                    alt="CCA Logo">
+
+
+            <h2>CITY COLLEGE OF ANGELES</h2>
+
+            <h2>
+                
+                Institute of Education, Arts and Sciences
+            </h2>
+
+            <h3>SCIENCE LABORATORY</h3>
+
+            <h4>BORROWER'S FORM</h4>
+
+        </div>
+
+        
+
+
+        <div class="col">
+            
+            <label>Name: <span id="Type"></span></label>
+            <label>Category: <span id="Category"></span></label>
+            <label>Class: <span id="Class"></span></label>
+
+            <style>
+                .modify-items-wrapper { overflow-x: auto; margin-top: 10px; }
+                .modify-items-table { width: 100%; border-collapse: collapse; }
+                .modify-items-table th,
+                .modify-items-table td { padding: 6px 8px; border-bottom: 1px solid #ddd; text-align: center; }
+                .modify-items-table input.modify-remarks { width: 100%; min-width: 140px; box-sizing: border-box; }
+            </style>
+
+            <div class="modify-items-wrapper">
+                <table class="modify-items-table">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Status</th>
+                            <th>Borrower (ID / Name)</th>
+                            <th>Remarks</th>
+                            <th>Modify</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modifyItemsBody"></tbody>
+                </table>
+            </div>
+
+
+            
+
+        </div>
+
+    </div>
+
+</div>
+<!--Create account-->
+
+        <div id="createAccount" class="modal">
+
+            <div class="modal-content large-form">
+
+                <span class="close" onclick="closeForm('createAccount')">
+                    &times;
+                </span>
+
+                <div class="form-header">
+                                    <img
+                    src="{{ url_for('static', filename='images/logo(1).png') }}"
+                    class="form-logo"
+                    alt="CCA Logo">
+
+                    <h2>
+                        CITY COLLEGE OF ANGELES
+                    </h2>
+
+                    <h2>
+                        Angeles City
+                    </h2>
+
+                    <h2>
+                        SCIENCE LABORATORY
+                    </h2>
+
+                    <h4>
+                       Registration
+                    </h4>
+
+                </div>
+
+                <div class="col">
+                    <label>
+                        Name:
+                    </label>
+
+                    <input
+                        type="text"
+                        id="createName"
+                required
+                        name="createName"
+                        data-validate="name">
+                </div>
+
+        <div class="col"> 
+            <label>Password:</label> 
+            <input 
+                type="Password" 
+                id="createPassword"
+                required
+                minlength="8"
+                title="Password must be at least 8 characters, contain one capital letter, and contain one special character."
+            >
+        </div>
+         <button
+                        class="confirm-btn"
+                        onclick="if (!validateFields(['createName', 'createPassword'])) return; confirmCreate()"
+                        id="confirmCreate"
+                        style="display:block;">
+                        Confirm Create
+                    </button>
+                </div>
+
+                   
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!--Manage account-->
+
+         <div id="manageAccount" class="modal">
+    <div class="modal-content large-form">
+        <span class="close" onclick="closeForm('manageAccount')">&times;</span>
+
+        <div class="form-header">
+                            <img
+                    src="{{ url_for('static', filename='images/logo(1).png') }}"
+                    class="form-logo"
+                    alt="CCA Logo">
+            <h2>CITY COLLEGE OF ANGELES</h2>
+            <h2>Angeles City</h2>
+            <h3>SCIENCE LABORATORY</h3>
+            <h4>BORROWER'S FORM</h4>
+        </div>
+
+        <table class="account-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="accountTableBody">
+                <!-- java skrep -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+        <!-- User Details -->
+<div id="manageUserDetails" class="modal">
+    <div class="modal-content large-form">
+        <span class="close" onclick="closeForm('manageUserDetails')">&times;</span>
+
+        <h2>ACCOUNT MANAGEMENT</h2>
+
+        <div class="col">
+            <label>User ID:</label>
+            <input type="text" id="userID" readonly>
+        </div>
+
+        <div class="col">
+            <label>Name:</label>
+            <input type="text" id="userName" data-validate="name">
+        </div>
+
+        <div class="col"> 
+            <label>Password:</label> 
+            <input 
+                type="password" 
+                id="userPassword"
+                minlength="8"
+                pattern="(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,}"
+                title="Password must be at least 8 characters, contain one capital letter, and contain one special character."
+                placeholder = "Leave empty to keep password unchanged"
+                >
+        </div>
+
+        <div class="col">
+    <label>Status:</label>
+    <select id="userStatus">
+        <option value="Admin">Admin</option>
+        <option value="superAdmin">superAdmin</option>
+    </select>
+</div>
+
+        <button onclick="saveUserChanges()">Save Changes</button>
+        <button onclick="deleteUser()">Delete User</button>
+
+    </div>
+</div>
+
+
+
+
+    </div>
+
+</div>
+
+<!--- fast check id  -->
+<!--check id-->
+        <div id="checkID" class="modal">
+
+            <div class="modal-content large-form">
+
+                <span class="close" onclick="closeForm('checkID')">
+                    &times;
+                </span>
+
+                <div class="form-header">
+                                    <img
+                    src="{{ url_for('static', filename='images/logo(1).png') }}"
+                    class="form-logo"
+                    alt="CCA Logo">
+
+                    <h2>
+                        CITY COLLEGE OF ANGELES
+                    </h2>
+
+                    <h2>
+                        Angeles City
+                    </h2>
+
+                    <h3>
+                        SCIENCE LABORATORY
+                    </h3>
+
+                    <h4>
+                        BORROWER'S FORM
+                    </h4>
+
+                </div>
+
+                <div class="col">
+                    <label>Who is borrowing?</label>
+                    <select id="checkRole" onchange="applyCheckRole()">
+                        <option value="Student">Student</option>
+                        <option value="Teacher">Teacher / Professor</option>
+                        <option value="Others">Others</option>
+                    </select>
+
+                    <label id="checkIdLabel">
+                        Student ID:
+                    </label>
+
+                    <input
+                        type="text"
+                        id="studentID"
+                        name="studentID"
+                        list="borrowerIDs"
+                        autocomplete="off">
+                        <button
+                        class="confirm-btn"
+                        onclick="checkID()"
+                        id="checkIDbtn"
+                        style="display:block;">
+                        Next
+                    </button>
+                </div>
+               
+                </div>
+
+                    
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+
+<style>
+    .stock-cell { text-align:center; }
+    .stock-none-btn { background:#fdeaea; color:#b3261e; border:1px solid #e8b4b0; border-radius:12px;
+                      padding:3px 10px; font-size:12px; cursor:pointer; white-space:nowrap; }
+    .stock-line { font-size:12px; margin:4px 0 8px; }
+    .stock-line.ok   { color:#1e7a3c; }
+    .stock-line.none { color:#b3261e; font-weight:600; }
+    .stock-line button { margin-left:6px; font-size:12px; cursor:pointer; }
+
+    #stockModal { display:none; position:fixed; inset:0; z-index:99999; background:rgba(0,0,0,.55);
+                  align-items:center; justify-content:center; padding:16px; box-sizing:border-box; }
+    #stockModal .stock-box { background:#fff; color:#222; border-radius:10px; width:min(980px,100%);
+                  max-height:88vh; overflow:auto; padding:20px 22px; box-shadow:0 10px 30px rgba(0,0,0,.35); }
+    #stockModal h3 { margin:0 0 4px; }
+    #stockModal .stock-summary { display:flex; gap:10px; flex-wrap:wrap; margin:10px 0 14px; }
+    #stockModal .stock-chip { padding:4px 10px; border-radius:12px; font-size:13px; background:#eef1f4; }
+    #stockModal .stock-chip.bad { background:#fdeaea; color:#b3261e; }
+    #stockModal table { width:100%; border-collapse:collapse; font-size:13px; }
+    #stockModal th, #stockModal td { padding:6px 8px; border-bottom:1px solid #e3e3e3; text-align:left; }
+    #stockModal th { background:#f3f5f7; }
+    #stockModal .tag-overdue { color:#b3261e; font-weight:600; }
+    #stockModal .tag-ontime  { color:#1e7a3c; }
+    #stockModal .stock-close { float:right; font-size:24px; line-height:1; cursor:pointer; border:0; background:none; }
+</style>
+
+<div id="stockModal" onclick="if (event.target === this) closeStockPopup()">
+    <div class="stock-box">
+        <button type="button" class="stock-close" onclick="closeStockPopup()" aria-label="Close">&times;</button>
+        <h3 id="stockTitle"></h3>
+        <div id="stockSummary" class="stock-summary"></div>
+        <div id="stockBody"></div>
+    </div>
+</div>
+
+
+<!-- ===== Required-field warnings ===== -->
+<style>
+    .req-star { color:#c62828; margin-left:3px; font-weight:700; }
+    .field-invalid { border:1px solid #c62828 !important; background:#fdecea !important; }
+    .field-warning { display:block; color:#c62828; font-size:12px; margin:3px 0 6px; }
+    .req-note { font-size:12px; color:#555; margin:4px 0 10px; text-align:center; }
+</style>
+<script>
+(function () {
+    var REQUIRED_TEXT = "This field is required. Please fill it out.";
+
+    function showWarn(el, text) {
+        el.classList.add('field-invalid');
+        if (!el._warn) {
+            el._warn = document.createElement('span');
+            el._warn.className = 'field-warning';
+            el.parentNode.insertBefore(el._warn, el.nextSibling);
+        }
+        el._warn.textContent = text;
+    }
+    function clearWarn(el) {
+        el.classList.remove('field-invalid');
+        if (el._warn) { el._warn.remove(); el._warn = null; }
+    }
+    function message(el) {
+        return (el.value || '').trim() ? (el.validationMessage || 'Please check this field.') : REQUIRED_TEXT;
+    }
+
+    // Real <form>s (reservation, breakage, requisition): warn under EVERY missing field,
+    // not just the one the browser bubble points at.
+    document.addEventListener('invalid', function (e) {
+        showWarn(e.target, message(e.target));
+    }, true);
+
+    // The warning disappears as soon as the field is filled in correctly.
+    function recheck(e) {
+        var el = e.target;
+        if (el.classList && el.classList.contains('field-invalid') &&
+            (el.value || '').trim() && el.validity.valid) clearWarn(el);
+    }
+    document.addEventListener('input', recheck, true);
+    document.addEventListener('change', recheck, true);
+
+    // Forms that are not <form> elements (borrow, create account) are checked by hand.
+    function checkFields(els) {
+        var first = null;
+        els.forEach(function (el) {
+            if (!el) return;
+            if (!(el.value || '').trim() && el.required || !el.validity.valid) {
+                showWarn(el, message(el));
+                if (!first) first = el;
+            } else {
+                clearWarn(el);
+            }
+        });
+        return first;
+    }
+    function focusFirst(el) {
+        if (!el) return;
+        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        if (el.focus) el.focus({ preventScroll: true });
+    }
+
+    window.validateFields = function (ids) {
+        var first = checkFields(ids.map(function (id) { return document.getElementById(id); }));
+        focusFirst(first);
+        return !first;
+    };
+
+    window.validateBorrowForm = function () {
+        // a student ID is only mandatory for students (teachers/others get an auto ID)
+        document.getElementById('StudentID').required =
+            document.getElementById('Role').value === 'Student';
+
+        var first = checkFields(['Name', 'StudentID', 'Contact', 'dateBorrowed', 'dateReturn', 'approvedBy']
+            .map(function (id) { return document.getElementById(id); }));
+
+        var box = document.getElementById('itemBox');
+        var warn = document.getElementById('itemBoxWarn');
+        if (!box.children.length && !box.textContent.trim()) {
+            if (!warn) {
+                warn = document.createElement('span');
+                warn.id = 'itemBoxWarn';
+                warn.className = 'field-warning';
+                box.parentNode.insertBefore(warn, box.nextSibling);
+            }
+            warn.textContent = 'Add at least one item: scan it or use Manual Add.';
+            if (!first) first = box;
+        } else if (warn) {
+            warn.remove();
+        }
+
+        focusFirst(first);
+        return !first;
+    };
+
+    function addStar(label) {
+        if (label && !label.querySelector('.req-star')) {
+            var s = document.createElement('span');
+            s.className = 'req-star'; s.textContent = '*';
+            label.appendChild(s);
+        }
+    }
+
+    // red * on the label of every required field
+    document.querySelectorAll('input[required], select[required], textarea[required]').forEach(function (el) {
+        var label = el.previousElementSibling;
+        while (label && label.tagName !== 'LABEL') label = label.previousElementSibling;
+        addStar(label);
+    });
+    addStar(document.getElementById('idLabel'));          // Student ID (students only)
+    var itemBox = document.getElementById('itemBox');
+    addStar(itemBox && itemBox.parentNode.querySelector('label'));
+
+    // "* Required field" note under each form's header
+    document.querySelectorAll('.modal').forEach(function (modal) {
+        var header = modal.querySelector('.form-header');
+        if (!header || !modal.querySelector('.req-star')) return;
+        var note = document.createElement('p');
+        note.className = 'req-note';
+        note.innerHTML = '<span class="req-star">*</span> Required field';
+        header.insertAdjacentElement('afterend', note);
+    });
+})();
+</script>
+</body>
+</html>

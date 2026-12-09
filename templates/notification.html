@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications</title>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <style>
+        /* Login history (all classes prefixed lh-) */
+        .notif-page h1 { margin-top: 32px; }
+        .lh-stats, .lh-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+        .lh-stat { padding: 10px 16px; border-radius: 10px; background: rgba(128,128,128,0.15); font-size: 13px; }
+        .lh-stat b { display: block; font-size: 22px; }
+        .lh-tabs a { padding: 6px 14px; border-radius: 999px; background: rgba(128,128,128,0.2); color: inherit; font-size: 13px; text-decoration: none; }
+        .lh-tabs a.active { background: #2563eb; color: #fff; }
+        .lh-wrap { overflow-x: auto; border-radius: 10px; background: rgba(128,128,128,0.1); }
+        .lh-table { border-collapse: collapse; width: 100%; font-size: 13px; }
+        .lh-table th, .lh-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid rgba(128,128,128,0.3); white-space: nowrap; }
+        .lh-table tr:last-child td { border-bottom: none; }
+        .lh-badge { padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; color: #fff; }
+        .lh-SUCCESS { background: #2e7d32; }
+        .lh-FAILED  { background: #c62828; }
+        .lh-BLOCKED { background: #7f1d1d; }
+        .lh-NOT     { background: #b26a00; }
+        .od-modify { padding:4px 12px; border-radius:999px; border:1px solid rgba(128,128,128,.5); background:none; color:inherit; cursor:pointer; font-size:13px; }
+        .od-modify:hover { background:rgba(128,128,128,.2); }
+        .lh-more { margin:8px 0 4px; padding:6px 14px; border:0; border-radius:999px; background:rgba(128,128,128,.2); color:inherit; font-size:13px; cursor:pointer; }
+        .lh-ua { max-width: 200px; overflow: hidden; text-overflow: ellipsis; opacity: 0.8; }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+<div class="sidebar">
+    <div class="logo-header">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" class="logo">
+        <h2 class="title">SCIENCE LABORATORY IN CITY COLLEGE OF ANGELES</h2>
+    </div>
+    {% if session['role'] == 'superAdmin' %}
+    <button class="menu-btn active" onclick="location.href='notification'">🔔 Notifications{% if notif_count %} <span class="notif-badge" style="display:inline-block;min-width:20px;padding:1px 7px;margin-left:6px;border-radius:10px;background:#b3261e;color:#fff;font-size:12px;font-weight:700;text-align:center;">{{ notif_count }}</span>{% endif %}</button>
+    {% endif %}
+    <button class="menu-btn" onclick="location.href='dashboard'">📊 Dashboard</button>
+    <button class="menu-btn" onclick="location.href='borrow'">📥 Borrowing</button>
+    <button class="menu-btn" onclick="location.href='returning'">🔄 Returning</button>
+    <button class="menu-btn" onclick="location.href='broken'">📋 Forms</button>
+    <button class="menu-btn" onclick="location.href='documentation'">📄 Documentation</button>
+    <!-- USER PROFILE AT BOTTOM OF SIDEBAR -->
+    <div class="user-box">
+    <div class="profile-menu">
+
+        <button
+            type="button"
+            class="profile-icon"
+            onclick="toggleProfileMenu()"
+            aria-label="Toggle user profile menu"
+            aria-expanded="false">
+
+            <img
+                src="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6/svgs/solid/circle-user.svg"
+                alt="Profile"
+                width="48"
+                height="48"
+                style="filter: invert(72%) sepia(20%) saturate(700%) hue-rotate(65deg);">
+
+        </button>
+
+            <div class="profile-dropdown" id="profileDropdown">
+
+                <div class="profile-info">
+                    <p class="name">{{ session['username'] }}</p>
+                    
+                </div>
+
+                {% if session['role'] == 'superAdmin' %}
+
+                <button type="button" onclick="openForm('createAccount')">
+                    <i class="fa-solid fa-user-plus"></i>
+                    Create Account
+                </button>
+
+                <button type="button" onclick="manageAccount()">
+                    <i class="fa-solid fa-users-gear"></i>
+                    Manage Account
+                </button>
+
+                {% endif %}
+
+                <div class="dropdown-divider"></div>
+
+                <button
+                    type="button"
+                    class="logout-option"
+                    onclick="logout()">
+
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    Logout
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div> <!-- CLOSE SIDEBAR HERE -->
+<div class="main">
+    <div class="dashboard-header">
+        <div>
+            <h2 class="page-title">Notification</h2>
+            <p class="dashboard-subtitle">Science Laboratory Equipment Management Notification Module</p>
+        </div>
+ 
+    </div>
+
+    <div class="notif-page">
+
+        <h1>Pending Registrations</h1>
+
+        <div id="notifList">
+            {% for u in users %}
+            <div class="notif-card" id="user-{{ u['userId'] }}">
+                <div class="notif-info">
+                    <span>User ID: {{ u['userId'] }}</span>
+                    <span><b>{{ u['Name'] }}</b></span>
+                    <span>Status: {{ u['Status'] or 'Not set' }}</span>
+                </div>
+
+                <div class="notif-actions">
+                    <button type="button" class="verify-btn"
+                            onclick="handleUser({{ u['userId'] }}, 'verify')">
+                        Confirm
+                    </button>
+
+                    <button type="button" class="decline-btn"
+                            onclick="handleUser({{ u['userId'] }}, 'decline')">
+                        Decline
+                    </button>
+                </div>
+            </div>
+            {% else %}
+            <p class="notif-empty">No pending users.</p>
+            {% endfor %}
+        </div>
+        <button type="button" class="lh-more" id="seeAllPendingBtn" style="display:none;" onclick="seeAll('notifList','seeAllPendingBtn',5)">See All</button>
+
+
+        <h1>Flagged Login Attempts</h1>
+
+        <div id="flagList">
+            {% for f in flagged %}
+            <div class="notif-card flag-card" data-name="{{ f['Name'] }}">
+                <div class="notif-info">
+                    <strong>{{ f['Name'] }}</strong>
+                    <span>Failed attempts: {{ f['attempts'] }}</span>
+                    <span>Last attempt: {{ f['lastAttempt'] }}</span>
+                    <span>IP: {{ f['ip'] }}</span>
+                </div>
+                <div class="notif-actions">
+                    <button type="button" class="decline-btn" onclick="dismissFlag(this)">
+                        Dismiss
+                    </button>
+                </div>
+            </div>
+            {% else %}
+            <p class="notif-empty">No flagged attempts.</p>
+            {% endfor %}
+        </div>
+        <button type="button" class="lh-more" id="seeAllFlagBtn" style="display:none;" onclick="seeAll('flagList','seeAllFlagBtn',5)">See All</button>
+
+
+        <!-- Overdue alerts (superAdmin only: this whole page is) -->
+        <h1 id="overdue">Overdue Alerts <small style="font-size:13px;font-weight:400;opacity:0.7;">({{ overdue_total }} open)</small></h1>
+
+        {% macro od_section(title, rows, headers, key) %}
+        <h3 style="margin:18px 0 8px;">{{ title }} <small style="opacity:.7;font-weight:400;">({{ rows|length }})</small></h3>
+        {% if rows %}
+        <div class="lh-wrap">
+            <table class="lh-table" id="od-{{ key }}">
+                <thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}<th>Due</th><th>Overdue</th><th>Action</th></tr></thead>
+                <tbody>
+                {{ caller() }}
+                </tbody>
+            </table>
+        </div>
+        <button type="button" class="lh-more" id="seeAllOd-{{ key }}" style="display:none;" onclick="seeAll('od-{{ key }}','seeAllOd-{{ key }}',5)">See All</button>
+        {% else %}
+        <p class="notif-empty">Nothing overdue.</p>
+        {% endif %}
+        {% endmacro %}
+
+        {% call od_section('Borrowed items not returned', overdue.borrows, ['Borrower', 'ID', 'Contact', 'Item'], 'borrows') %}
+            {% for r in overdue.borrows %}
+            <tr class="data-row"><td>{{ r.who }}</td><td>{{ r.schoolID }}</td><td>{{ r.contact }}</td><td>{{ r.what }}</td>
+                <td>{{ r.due }}</td><td><span class="lh-badge lh-FAILED">{{ r.days }} day{{ '' if r.days == 1 else 's' }}</span></td><td><button type="button" class="od-modify" data-kind="borrow" data-id="{{ r.id }}" data-due="{{ r.dueISO }}" data-who="{{ r.who }}" data-what="{{ r.what }}" data-course="{{ r.course or '' }}" onclick="openOverdueModify(this)">Modify</button></td></tr>
+            {% endfor %}
+        {% endcall %}
+
+        {% call od_section('Reservations not returned', overdue.reservations, ['Teacher in charge', 'ID', 'Reservation'], 'reservations') %}
+            {% for r in overdue.reservations %}
+            <tr class="data-row"><td>{{ r.who }}</td><td>{{ r.schoolID }}</td><td>{{ r.what }}</td>
+                <td>{{ r.due }}</td><td><span class="lh-badge lh-FAILED">{{ r.days }} day{{ '' if r.days == 1 else 's' }}</span></td><td><button type="button" class="od-modify" data-kind="reservation" data-id="{{ r.id }}" data-due="{{ r.dueISO }}" data-who="{{ r.who }}" data-what="{{ r.what }}" data-course="{{ r.course or '' }}" onclick="openOverdueModify(this)">Modify</button></td></tr>
+            {% endfor %}
+        {% endcall %}
+
+        {% call od_section('Requisition slips not returned', overdue.requisitions, ['Group leader', 'Course / Title'], 'requisitions') %}
+            {% for r in overdue.requisitions %}
+            <tr class="data-row"><td>{{ r.who }}</td><td>{{ r.what }}</td>
+                <td>{{ r.due }}</td><td><span class="lh-badge lh-FAILED">{{ r.days }} day{{ '' if r.days == 1 else 's' }}</span></td><td><button type="button" class="od-modify" data-kind="requisition" data-id="{{ r.id }}" data-due="{{ r.dueISO }}" data-who="{{ r.who }}" data-what="{{ r.what }}" data-course="{{ r.course or '' }}" onclick="openOverdueModify(this)">Modify</button></td></tr>
+            {% endfor %}
+        {% endcall %}
+
+        {% call od_section('Breakage charges not paid', overdue.breakages, ['Group leader', 'Report', 'Amount'], 'breakages') %}
+            {% for r in overdue.breakages %}
+            <tr class="data-row"><td>{{ r.who }}</td><td>{{ r.what }}</td><td>&#8369;{{ '%.2f'|format(r.amount or 0) }}</td>
+                <td>{{ r.due }}</td><td><span class="lh-badge lh-FAILED">{{ r.days }} day{{ '' if r.days == 1 else 's' }}</span></td><td><button type="button" class="od-modify" data-kind="breakage" data-id="{{ r.id }}" data-due="{{ r.dueISO }}" data-who="{{ r.who }}" data-what="{{ r.what }}" data-course="{{ r.course or '' }}" onclick="openOverdueModify(this)">Modify</button></td></tr>
+            {% endfor %}
+        {% endcall %}
+
+
+        {% if is_super %}
+        <!-- Login history (superAdmin only) -->
+        <h1 id="login-history">Login History <small style="font-size:13px;font-weight:400;opacity:0.7;">({{ 'all, last ' ~ keep_days ~ ' days' if show_all else 'last 24 hours' }})</small></h1>
+
+        <div class="lh-stats">
+            {% for r in results %}
+            <div class="lh-stat"><b>{{ stats.get(r, 0) }}</b>{{ r.title() }} (24h)</div>
+            {% endfor %}
+        </div>
+
+        <div class="lh-tabs">
+            <a href="{{ url_for('notification', range='all' if show_all else None) }}#login-history" class="{{ 'active' if not active }}">All</a>
+            {% for r in results %}
+            <a href="{{ url_for('notification', result=r, range='all' if show_all else None) }}#login-history" class="{{ 'active' if active == r }}">{{ r.title() }}</a>
+            {% endfor %}
+        </div>
+
+        <div class="lh-tabs">
+            {% if show_all %}
+            <a href="{{ url_for('notification', result=active or None) }}#login-history">See Less (last 24 hours)</a>
+            {% else %}
+            <a href="{{ url_for('notification', result=active or None, range='all') }}#login-history">See All (older attempts)</a>
+            {% endif %}
+        </div>
+
+        <div class="lh-wrap">
+            <table class="lh-table">
+                <thead>
+                    <tr><th>Time</th><th>Username</th><th>Result</th><th>IP</th><th>Device</th></tr>
+                </thead>
+                <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td>{{ row.attemptedAt }}</td>
+                        <td>{{ row.Name }}</td>
+                        <td><span class="lh-badge lh-{{ row.result.split()[0] }}">{{ row.result }}</span></td>
+                        <td>{{ row.ip }}</td>
+                        <td class="lh-ua" title="{{ row.userAgent }}">{{ row.userAgent }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5">No records.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+
+    </div>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        initSeeAll("notifList", "seeAllPendingBtn", 5);
+        initSeeAll("flagList", "seeAllFlagBtn", 5);
+        ["borrows", "reservations", "requisitions", "breakages"].forEach(function (k) {
+            initSeeAll("od-" + k, "seeAllOd-" + k, 5);
+        });
+    });
+
+    function verifyUser(userId) {
+        fetch("/verifyUser", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ userId })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById("user-" + userId).remove();
+
+                if (!document.querySelector(".notif-card")) {
+                    document.getElementById("notifList").innerHTML =
+                        '<p class="notif-empty">No pending users.</p>';
+                }
+            } else {
+                alert("Could not verify user.");
+            }
+        })
+        .catch(() => alert("Server error."));
+    }
+    </script>
+    
+</body>
+</html>

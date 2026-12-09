@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+<script src="{{ url_for('static', filename='script.js') }}" defer></script>
+<div class="container">
+<div class="sidebar">
+    <div class="logo-header">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" class="logo">
+        <h2 class="title">SCIENCE LABORATORY IN CITY COLLEGE OF ANGELES</h2>
+    </div>
+    {% if session['role'] == 'superAdmin' %}
+    <button class="menu-btn" onclick="location.href='notification'">🔔 Notifications{% if notif_count %} <span class="notif-badge" style="display:inline-block;min-width:20px;padding:1px 7px;margin-left:6px;border-radius:10px;background:#b3261e;color:#fff;font-size:12px;font-weight:700;text-align:center;">{{ notif_count }}</span>{% endif %}</button>
+    {% endif %}
+    <button class="menu-btn active" onclick="location.href='dashboard'">📊 Dashboard</button>
+    <button class="menu-btn" onclick="location.href='borrow'">📥 Borrowing</button>
+    <button class="menu-btn" onclick="location.href='returning'">🔄 Returning</button>
+    <button class="menu-btn" onclick="location.href='broken'">📋 Forms</button>
+    <button class="menu-btn" onclick="location.href='documentation'">📄 Documentation</button>
+    <!-- USER PROFILE AT BOTTOM OF SIDEBAR -->
+    <div class="user-box">
+    <div class="profile-menu">
+
+        <button
+            type="button"
+            class="profile-icon"
+            onclick="toggleProfileMenu()"
+            aria-label="Toggle user profile menu"
+            aria-expanded="false">
+
+            <img
+                src="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6/svgs/solid/circle-user.svg"
+                alt="Profile"
+                width="48"
+                height="48"
+                style="filter: invert(72%) sepia(20%) saturate(700%) hue-rotate(65deg);">
+
+        </button>
+
+            <div class="profile-dropdown" id="profileDropdown">
+
+                <div class="profile-info">
+                    <p class="name">{{ session['username'] }}</p>
+                    
+                </div>
+
+                {% if session['role'] == 'superAdmin' %}
+
+                <button type="button" onclick="openForm('createAccount')">
+                    <i class="fa-solid fa-user-plus"></i>
+                    Create Account
+                </button>
+
+                <button type="button" onclick="manageAccount()">
+                    <i class="fa-solid fa-users-gear"></i>
+                    Manage Account
+                </button>
+
+                {% endif %}
+
+                <div class="dropdown-divider"></div>
+
+                <button
+                    type="button"
+                    class="logout-option"
+                    onclick="logout()">
+
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    Logout
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div> <!-- CLOSE SIDEBAR HERE -->
+<div class="main">
+    <div class="dashboard-header">
+        <div>
+            <h2 class="page-title">Dashboard</h2>
+            <p class="dashboard-subtitle">Science Laboratory Equipment Management</p>
+        </div>
+ 
+    </div>
+
+    <div class="summary-container">
+        <div class="summary-card">
+            <div class="summary-icon">👥</div>
+            <div>
+                <h4>Total Borrowers</h4>
+                <h2>{{ Borrower.Total }}</h2>
+                <p>Total registered borrowers</p>
+            </div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon">📥</div>
+            <div>
+                <h4>Currently Borrowed</h4>
+                <h2>{{ Borrowing["Borrowings"]|default(0) }}</h2>
+                <p>Items currently borrowed</p>
+            </div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon">🔄</div>
+            <div>
+                <h4>Returned Items</h4>
+                <h2>{{ Returned["Return"]|default(0) }}</h2>
+                <p>Successfully returned</p>
+            </div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon">⚠️</div>
+            <div>
+                <h4>Broken Items</h4>
+                <h2>{{ Broken["Broken"]|default(0) }}</h2>
+                <p>Items needing attention</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="summary-container">
+        <div class="summary-card">
+            <div class="summary-icon">🔬</div>
+            <div>
+                <h4>Total Equipment</h4>
+                <h2>{{ Items["Item"]|default(0) }}</h2>
+                <p>Laboratory equipment</p>
+            </div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon">✅</div>
+            <div>
+                <h4>Available Equipment</h4>
+                <h2>{{ Available["Available"]|default(0) }}</h2>
+                <p>Ready for borrowing</p>
+            </div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon">📅</div>
+            <div>
+                <h4>Reservations</h4>
+                <h2>{{ Reserved["Reserved"]|default(0) }}</h2>
+                <p>Active reservations</p>
+            </div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon">🧾</div>
+            <div>
+                <h4>Requisition Slip</h4>
+                <h2>{{ Req["Req"]|default(0) }}</h2>
+                <p>Equipment for repair</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="dashboard-card large-card">
+            <div class="card-header">
+                <div>
+                    <h3>Top Borrowers</h3>
+                    <p>Borrowers with the most borrowed items</p>
+                </div>
+            </div>
+
+            <canvas id="borrowerChart"></canvas>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-header">
+                <div>
+                    <h3>Most Borrowed Equipment</h3>
+                    <p>Frequently borrowed laboratory equipment</p>
+                </div>
+            </div>
+            <canvas id="equipmentChart"></canvas>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="dashboard-card">
+            <div class="card-header">
+                <div>
+                    <h3>Top Borrowers</h3>
+                    <p>Borrowers with the most transactions</p>
+                </div>
+            </div>
+            <ul class="analytics-list">
+                {% for row in top_borrowers %}
+                <li>
+                    <span><strong>{{ loop.index }}.</strong> {{ row["BorrowerName"] }}</span>
+                    <span>{{ row["TotalBorrowed"] }} items</span>
+                </li>
+                {% else %}
+                <li><span>No borrowing data available</span></li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-header">
+                <div>
+                    <h3>Most Borrowed Equipment</h3>
+                    <p>Frequently borrowed laboratory equipment</p>
+                </div>
+            </div>
+            <ul class="analytics-list">
+                {% for row in top_items %}
+                <li>
+                    <span><strong>{{ loop.index }}.</strong> {{ row["Type"] }}</span>
+                    <span>{{ row["BorrowCount"] }} times</span>
+                </li>
+                {% else %}
+                <li><span>No equipment data available</span></li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="dashboard-card" style="grid-column: 1 / -1;">
+            <div class="card-header">
+                <div>
+                    <h3>Top 10 Sections</h3>
+                    <p>Sections that borrowed the most items, and how many</p>
+                </div>
+            </div>
+            <ul class="analytics-list">
+                {% for row in top_sections %}
+                <li>
+                    <span><strong>{{ loop.index }}.</strong> {{ row["section"] }}
+                        <small style="opacity:.7;">
+                            (Borrowed {{ row["borrowed"] }} · Requisition {{ row["requisitioned"] }} · Reserved {{ row["reserved"] }})
+                        </small>
+                    </span>
+                    <span>{{ row["total"] }} items</span>
+                </li>
+                {% else %}
+                <li><span>No section data yet. Sections are recorded on the borrow, requisition and reservation forms.</span></li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+<script type="application/json" id="borrowerData">{"names":[{% for row in top_borrowers %}{{ row['BorrowerName']|tojson }}{% if not loop.last %},{% endif %}{% endfor %}],"values":[{% for row in top_borrowers %}{{ row['TotalBorrowed'] }}{% if not loop.last %},{% endif %}{% endfor %}]}</script>
+
+<script type="application/json" id="equipmentData">{"names":[{% for row in top_items %}{{ row['Type']|tojson }}{% if not loop.last %},{% endif %}{% endfor %}],"values":[{% for row in top_items %}{{ row['BorrowCount'] }}{% if not loop.last %},{% endif %}{% endfor %}]}</script>
+
+
+{% if session['role'] == 'superAdmin' %}
+<div id="overdueAlert" data-count="{{ overdue_total }}" hidden></div>
+{% endif %}
+
+<script>
+/* Make the Close button of the existing "Overdue Alert" popup red */
+(function () {
+    function paintRed(btn) {
+        var s = [
+            ['background', '#d32f2f'],
+            ['background-image', 'linear-gradient(135deg, #e53935, #b71c1c)'],
+            ['color', '#fff'],
+            ['box-shadow', '0 8px 18px rgba(183, 28, 28, 0.35)'],
+            ['padding', '14px 32px'],
+            ['margin', '0'],
+            ['border', 'none']
+        ];
+        s.forEach(function (p) { btn.style.setProperty(p[0], p[1], 'important'); });
+    }
+
+    function check(node) {
+        if (node.nodeType !== 1) return;
+        var btns = node.tagName === 'BUTTON' ? [node] : node.querySelectorAll('button');
+        btns.forEach(function (btn) {
+            if (btn.textContent.trim().toLowerCase() !== 'close') return;
+            var box = btn.parentElement;
+            for (var i = 0; i < 4 && box; i++, box = box.parentElement) {
+                if (box.textContent.indexOf('Overdue Alert') !== -1) { paintRed(btn); return; }
+            }
+        });
+    }
+
+    new MutationObserver(function (muts) {
+        muts.forEach(function (m) { m.addedNodes.forEach(check); });
+    }).observe(document.documentElement, { childList: true, subtree: true });
+
+    document.addEventListener('DOMContentLoaded', function () { check(document.body); });
+})();
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+    const borrowerElement=document.getElementById("borrowerData");
+    const equipmentElement=document.getElementById("equipmentData");
+
+    if(borrowerElement){
+        const borrowerData=JSON.parse(borrowerElement.textContent);
+        new Chart(document.getElementById("borrowerChart"),{
+            type:"bar",
+            data:{
+                labels:borrowerData.names,
+                datasets:[{
+                    label:"Items Borrowed",
+                    data:borrowerData.values,
+                    borderWidth:1
+                }]
+            },
+            options:{
+                responsive:true,
+                maintainAspectRatio:false,
+                scales:{
+                    y:{
+                        beginAtZero:true,
+                        ticks:{precision:0}
+                    }
+                },
+                plugins:{
+                    legend:{display:false}
+                }
+            }
+        });
+    }
+
+    if(equipmentElement){
+        const equipmentData=JSON.parse(equipmentElement.textContent);
+        new Chart(document.getElementById("equipmentChart"),{
+            type:"doughnut",
+            data:{
+                labels:equipmentData.names,
+                datasets:[{
+                    label:"Borrow Count",
+                    data:equipmentData.values,
+                    borderWidth:2
+                }]
+            },
+            options:{
+                responsive:true,
+                maintainAspectRatio:false,
+                plugins:{
+                    legend:{
+                        position:"bottom",
+                        labels:{
+                            font:{size:10}
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+<!--Create account-->
+
+        <div id="createAccount" class="modal">
+
+            <div class="modal-content large-form">
+
+                <span class="close" onclick="closeForm('createAccount')">
+                    &times;
+                </span>
+
+                <div class="form-header">
+                                    <img
+                    src="{{ url_for('static', filename='images/logo(1).png') }}"
+                    class="form-logo"
+                    alt="CCA Logo">
+
+                    <h2>
+                        CITY COLLEGE OF ANGELES
+                    </h2>
+
+                    <h2>
+                        Angeles City
+                    </h2>
+
+                    <h2>
+                        SCIENCE LABORATORY
+                    </h2>
+
+                    <h4>
+                       Registration
+                    </h4>
+
+                </div>
+
+                <div class="col">
+                    <label>
+                        Name:
+                    </label>
+
+                    <input
+                        type="text"
+                        id="createName"
+                        name="createName"
+                        data-validate="name">
+                </div>
+
+        <div class="col"> 
+            <label>Password:</label> 
+            <input 
+                type="Password" 
+                id="createPassword"
+                minlength="8"
+                title="Password must be at least 8 characters, contain one capital letter, and contain one special character."
+            >
+        </div>
+         <button
+                        class="confirm-btn"
+                        onclick="confirmCreate()"
+                        id="confirmCreate"
+                        style="display:block;">
+                        Confirm Create
+                    </button>
+                </div>
+
+                   
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!--Manage account-->
+
+         <div id="manageAccount" class="modal">
+    <div class="modal-content large-form">
+        <span class="close" onclick="closeForm('manageAccount')">&times;</span>
+
+        <div class="form-header">
+                            <img
+                    src="{{ url_for('static', filename='images/logo(1).png') }}"
+                    class="form-logo"
+                    alt="CCA Logo">
+            <h2>CITY COLLEGE OF ANGELES</h2>
+            <h2>Angeles City</h2>
+            <h3>SCIENCE LABORATORY</h3>
+            <h4>BORROWER'S FORM</h4>
+        </div>
+
+        <table class="account-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="accountTableBody">
+                <!-- java skrep -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+        <!-- User Details -->
+<div id="manageUserDetails" class="modal">
+    <div class="modal-content large-form">
+        <span class="close" onclick="closeForm('manageUserDetails')">&times;</span>
+
+        <h2>ACCOUNT MANAGEMENT</h2>
+
+        <div class="col">
+            <label>User ID:</label>
+            <input type="text" id="userID" readonly>
+        </div>
+
+        <div class="col">
+            <label>Name:</label>
+            <input type="text" id="userName" data-validate="name">
+        </div>
+
+        <div class="col"> 
+            <label>Password:</label> 
+            <input 
+                type="password" 
+                id="userPassword"
+                minlength="8"
+                pattern="(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,}"
+                title="Password must be at least 8 characters, contain one capital letter, and contain one special character."
+                placeholder = "Leave empty to keep password unchanged"
+                >
+        </div>
+
+        <div class="col">
+    <label>Status:</label>
+    <select id="userStatus">
+        <option value="Admin">Admin</option>
+        <option value="superAdmin">superAdmin</option>
+    </select>
+</div>
+
+        <button onclick="saveUserChanges()">Save Changes</button>
+        <button onclick="deleteUser()">Delete User</button>
+
+    </div>
+</div>
+
+
+
+
+    </div>
+
+</div>
+</body>
+</html>

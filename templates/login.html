@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Page</title>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<header>
+    <div class="container nav">
+        <a href="#home" class="brand">
+           <div class="brand-icon">🔬</div>
+            <div>
+                <strong>CCA Science Laboratory</strong>
+                <small>Equipment Management System</small>
+            </div>
+        </a>
+
+        <button class="menu-btn" id="menuBtn"
+            aria-label="Toggle menu" aria-expanded="false">☰</button>
+
+        <nav class="nav-links" id="navLinks">
+<a href="{{ url_for('home') }}#about">Home</a>
+<a href="{{ url_for('home') }}#about">About</a>
+<a href="{{ url_for('home') }}#features">Features</a>
+<a href="{{ url_for('home') }}#documentation">Documentation</a>
+<a href="{{ url_for('home') }}#scope">Scope</a>
+<a href="{{ url_for('home') }}#analytics">Analytics</a>
+           <a href="{{ url_for('gotologin') }}" class="nav-login">
+    Admin Login
+</a>
+        </nav>
+    </div>
+</header>
+
+<div class="login-card">
+
+    <!-- LOGO SECTION -->
+    <div class="logo-card">
+        <img src="{{ url_for('static', filename='images/logo(2).png') }}" class="item-img" alt="Logo">
+        <h2>Science Laboratory <br> Management System</h2>
+        <span class="accent-line"></span>
+        <p class="tagline">Manage. Monitor. Discover.</p>
+    </div>
+
+    <!-- LOGIN SECTION -->
+    <div class="login-box">
+        <h1>Sign In</h1>
+        <p class="subtitle">Enter your credentials to access your account.</p>
+
+        <form>
+            <div class="input-box">
+                <label for="username" >Username</label>
+                <input type="text" placeholder="Name" id="username" maxlength="25" required>
+            </div>
+
+            <div class="input-box">
+                <label for="password">Password</label>
+                <div class="password-wrap">
+                    <input type="password" id="password" placeholder="Enter your password" required>
+                    <button type="button" class="toggle-pass" onclick="togglePassword()" aria-label="Show or hide password">Show</button>
+                </div>
+            </div>
+
+
+        </form>
+<div class="form-extra">
+    <a href="#" onclick="openForm('createAccount')">Create Account</a>
+    <button type="button" class="login-btn" onclick="login()">Login</button>
+</div>
+
+<!-- Create Account Modal -->
+<div id="createAccount" class="modal">
+    <div class="modal-content large-form">
+
+        <span class="close" onclick="closeForm('createAccount')">&times;</span>
+
+        <div class="form-header">
+            <img src="{{ url_for('static', filename='images/logo(1).png') }}"
+                 class="form-logo"
+                 alt="CCA Logo">
+            <h2>CITY COLLEGE OF ANGELES</h2>
+            <h2>Angeles City</h2>
+            <h2>SCIENCE LABORATORY</h2>
+            <h4>Registration</h4>
+        </div>
+
+        <div class="col">
+            <label for="createName">Name:</label>
+            <input type="text"
+                   id="createName"
+                   name="createName"
+                   autocomplete="off"
+                   data-validate="name">
+        </div>
+
+        <div class="col">
+            <label for="createPassword">Password:</label>
+            <input type="password"
+                   id="createPassword"
+                   minlength="8"
+                   autocomplete="new-password"
+                   title="Password must be at least 8 characters, contain one capital letter, and contain one special character.">
+        </div>
+
+        <button
+                        class="confirm-btn"
+                        onclick="confirmCreate()"
+                        id="confirmCreate"
+                        style="display:block;">
+                        Confirm Create
+                    </button>
+
+    </div>
+</div>
+        
+        </form>
+    </div>
+
+</div>
+
+
+
+<div popover id="mydiv">
+
+    <h2>Notice!</h2>
+
+    <hr>
+
+    <p>
+        Please insert the required information first.
+    </p>
+
+    <button
+        popovertarget="mydiv"
+        popovertargetaction="hide">
+        Close
+    </button>
+</div>
+
+
+
+<style>
+/* ===== BACKGROUND (unchanged) ===== */
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background:
+    linear-gradient(
+        rgba(0,0,0,.45),
+        rgba(0,0,0,.45)
+    ),
+    url("{{ url_for('static', filename='images/school.png') }}");
+
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+}
+
+/* ===== PALETTE ===== */
+:root{
+    --white:#ffffff;
+    --light-green:#c9f0d3;
+    --light-green-soft:#e9faee;
+    --green:#2fb862;
+    --green-dark:#1f9a4d;
+    --header-h:76px;
+}
+
+body{
+    margin:0;
+    padding:calc(var(--header-h) + 32px) 24px 32px;
+    overflow-y:auto;
+}
+
+/* ===== HEADER ===== */
+body > header{
+    position:fixed;
+    top:0;
+    left:0;
+    right:0;
+    z-index:100;
+    height:var(--header-h);
+    background:rgba(8,28,16,.55);
+    backdrop-filter:blur(14px) saturate(130%);
+    -webkit-backdrop-filter:blur(14px) saturate(130%);
+    border-bottom:1px solid rgba(255,255,255,.15);
+}
+
+body > header,
+body > header *{
+    box-sizing:border-box;
+    font-family:'Inter', system-ui, sans-serif;
+}
+
+/* Reset: header's .container must NOT look like the login card */
+body > header .container.nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:24px;
+    width:100%;
+    max-width:1200px;
+    height:100%;
+    min-height:0;
+    margin:0 auto;
+    padding:0 28px;
+    background:none;
+    border:none;
+    border-radius:0;
+    box-shadow:none;
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
+    overflow:visible;
+    animation:none;
+}
+
+body > header .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    text-decoration:none;
+    color:var(--white);
+}
+
+body > header .brand-icon{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:42px;
+    height:42px;
+    font-size:1.25rem;
+    border-radius:12px;
+    background:linear-gradient(135deg, var(--green), var(--green-dark));
+    box-shadow:0 6px 16px rgba(47,184,98,.4);
+}
+
+body > header .brand strong{
+    display:block;
+    font-size:.95rem;
+    font-weight:600;
+    line-height:1.2;
+    color:var(--white);
+}
+
+body > header .brand small{
+    display:block;
+    margin-top:2px;
+    font-size:.7rem;
+    font-weight:400;
+    letter-spacing:.3px;
+    color:var(--light-green);
+}
+
+body > header .nav-links{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    margin:0;
+    padding:0;
+}
+
+body > header .nav-links a{
+    padding:9px 14px;
+    font-size:.86rem;
+    font-weight:500;
+    color:rgba(255,255,255,.85);
+    text-decoration:none;
+    border-radius:10px;
+    transition:background .2s ease, color .2s ease;
+}
+
+body > header .nav-links a:hover{
+    color:var(--white);
+    background:rgba(255,255,255,.12);
+}
+
+body > header .nav-links a.nav-login{
+    margin-left:8px;
+    padding:10px 20px;
+    font-weight:600;
+    color:var(--white);
+    background:linear-gradient(135deg, var(--green), var(--green-dark));
+    box-shadow:0 6px 16px rgba(47,184,98,.35);
+}
+
+body > header .nav-links a.nav-login:hover{
+    filter:brightness(1.08);
+    transform:translateY(-1px);
+}
+
+body > header .menu-btn{
+    display:none;
+    width:42px;
+    height:42px;
+    margin:0;
+    padding:0;
+    font-size:1.3rem;
+    line-height:1;
+    color:var(--white);
+    cursor:pointer;
+    background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.25);
+    border-radius:10px;
+    box-shadow:none;
+}
+
+/* ===== LOGIN CARD ===== */
+body .login-card,
+body .login-card *{
+    box-sizing:border-box;
+    font-family:'Inter', system-ui, sans-serif;
+}
+
+body .login-card{
+    display:flex;
+    align-items:stretch;
+    justify-content:stretch;
+    flex-wrap:nowrap;
+    gap:0;
+    width:100%;
+    max-width:920px;
+    height:auto;
+    min-height:540px;
+    margin:auto;
+    padding:0;
+    border-radius:28px;
+    overflow:hidden;
+    background:rgba(255,255,255,.07);
+    backdrop-filter:blur(18px) saturate(130%);
+    -webkit-backdrop-filter:blur(18px) saturate(130%);
+    border:1px solid rgba(255,255,255,.25);
+    box-shadow:0 30px 70px rgba(0,0,0,.45);
+    animation:fadeUp .7s ease both;
+}
+
+/* ----- Brand panel ----- */
+body .login-card .logo-card{
+    flex:1;
+    display:flex;
+    align-self:stretch;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    width:auto;
+    height:auto;
+    min-height:0;
+    margin:0;
+    padding:64px 48px;
+    border:none;
+    border-right:1px solid rgba(255,255,255,.18);
+    border-radius:0;
+    box-shadow:none;
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
+    background:
+        radial-gradient(circle at 30% 20%, rgba(47,184,98,.35), transparent 60%),
+        linear-gradient(160deg, rgba(47,184,98,.22), rgba(255,255,255,.03));
+}
+
+body .login-card .logo-card .item-img{
+    width:120px;
+    height:auto;
+    margin:0 0 32px;
+    filter:drop-shadow(0 8px 16px rgba(0,0,0,.4));
+}
+
+body .login-card .logo-card h2{
+    margin:0;
+    padding:0;
+    font-size:1.25rem;
+    font-weight:600;
+    line-height:1.6;
+    letter-spacing:.3px;
+    color:var(--white);
+    text-shadow:0 2px 10px rgba(0,0,0,.45);
+}
+
+body .login-card .accent-line{
+    display:block;
+    width:44px;
+    height:3px;
+    margin:24px 0 20px;
+    border-radius:3px;
+    background:linear-gradient(90deg, var(--green), var(--light-green));
+}
+
+body .login-card .tagline{
+    margin:0;
+    padding:0;
+    font-size:.72rem;
+    font-weight:500;
+    letter-spacing:2.2px;
+    text-transform:uppercase;
+    color:var(--light-green);
+    text-shadow:0 1px 6px rgba(0,0,0,.4);
+}
+
+/* ----- Form panel ----- */
+body .login-card .login-box{
+    flex:1;
+    display:flex;
+    align-self:stretch;
+    flex-direction:column;
+    justify-content:center;
+    text-align:left;
+    width:auto;
+    height:auto;
+    min-height:0;
+    margin:0;
+    padding:64px 56px;
+    border:none;
+    border-radius:0;
+    box-shadow:none;
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
+    background:transparent;
+    color:var(--white);
+}
+
+body .login-card .login-box form{
+    margin:0;
+    padding:0;
+}
+
+body .login-card .login-box h1{
+    margin:0 0 10px;
+    padding:0;
+    font-size:2rem;
+    font-weight:700;
+    text-align:left;
+    color:var(--white);
+    text-shadow:0 2px 10px rgba(0,0,0,.35);
+}
+
+body .login-card .subtitle{
+    margin:0 0 40px;
+    padding:0;
+    font-size:.9rem;
+    font-weight:300;
+    line-height:1.5;
+    color:rgba(255,255,255,.85);
+    text-shadow:0 1px 6px rgba(0,0,0,.35);
+}
+
+body .login-card .input-box{
+    width:100%;
+    margin:0 0 24px;
+    padding:0;
+    background:none;
+    border:none;
+}
+
+body .login-card .input-box label{
+    display:block;
+    margin:0 0 10px;
+    padding:0;
+    font-size:.8rem;
+    font-weight:500;
+    letter-spacing:.2px;
+    color:var(--light-green-soft);
+    text-shadow:0 1px 4px rgba(0,0,0,.4);
+}
+
+body .login-card .input-box input{
+    display:block;
+    width:100%;
+    height:52px;
+    margin:0;
+    padding:0 20px;
+    font-size:.93rem;
+    color:var(--white);
+    background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.32);
+    border-radius:12px;
+    outline:none;
+    box-shadow:none;
+    transition:border-color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+
+body .login-card .input-box input::placeholder{
+    color:rgba(255,255,255,.6);
+}
+
+body .login-card .input-box input:hover{
+    border-color:rgba(255,255,255,.55);
+}
+
+body .login-card .input-box input:focus{
+    background:rgba(255,255,255,.2);
+    border-color:var(--green);
+    box-shadow:0 0 0 3px rgba(47,184,98,.35);
+}
+
+body .login-card .input-box input:-webkit-autofill{
+    -webkit-text-fill-color:var(--white);
+    transition:background-color 9999s ease-in-out 0s;
+    box-shadow:0 0 0 1000px rgba(60,90,70,.9) inset;
+}
+
+/* ----- Password toggle ----- */
+body .login-card .password-wrap{
+    position:relative;
+    width:100%;
+    margin:0;
+    padding:0;
+}
+
+body .login-card .password-wrap input{
+    padding-right:84px;
+}
+
+body .login-card .login-box .password-wrap .toggle-pass{
+    position:absolute;
+    top:50%;
+    right:14px;
+    left:auto;
+    transform:translateY(-50%);
+    width:auto;
+    height:auto;
+    margin:0;
+    padding:6px 10px;
+    font-size:.76rem;
+    font-weight:600;
+    color:var(--light-green);
+    background:none;
+    border:none;
+    border-radius:6px;
+    box-shadow:none;
+    cursor:pointer;
+    filter:none;
+}
+
+body .login-card .login-box .password-wrap .toggle-pass:hover{
+    color:var(--white);
+    background:rgba(255,255,255,.12);
+    transform:translateY(-50%);
+    box-shadow:none;
+}
+
+/* ----- Forgot link ----- */
+body .login-card .form-extra{
+    display:flex;
+    justify-content:flex-end;
+    margin:-6px 0 28px;
+    padding:0;
+}
+
+body .login-card .form-extra a{
+    font-size:.8rem;
+    font-weight:500;
+    color:var(--light-green);
+    text-decoration:none;
+    transition:color .2s ease;
+}
+
+body .login-card .form-extra a:hover{
+    color:var(--white);
+    text-decoration:underline;
+}
+
+/* ----- Login button ----- */
+body .login-card .login-box .login-btn{
+    display:block;
+    width:100%;
+    height:54px;
+    margin:0;
+    padding:0 20px;
+    font-size:.97rem;
+    font-weight:600;
+    letter-spacing:.5px;
+    color:var(--white);
+    cursor:pointer;
+    border:none;
+    border-radius:12px;
+    background:linear-gradient(135deg, var(--green), var(--green-dark));
+    box-shadow:0 10px 24px rgba(47,184,98,.4);
+    transition:transform .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+
+body .login-card .login-box .login-btn:hover{
+    transform:translateY(-2px);
+    filter:brightness(1.07);
+    box-shadow:0 14px 30px rgba(47,184,98,.55);
+}
+
+body .login-card .login-box .login-btn:active{
+    transform:translateY(0);
+}
+
+/* ===== ANIMATION ===== */
+@keyframes fadeUp{
+    from{ opacity:0; transform:translateY(18px); }
+    to{ opacity:1; transform:translateY(0); }
+}
+
+/* ===== TABLET: collapse header menu ===== */
+@media (max-width:960px){
+    body > header .menu-btn{ display:block; }
+
+    body > header .nav-links{
+        display:none;
+        position:absolute;
+        top:var(--header-h);
+        left:0;
+        right:0;
+        flex-direction:column;
+        align-items:stretch;
+        gap:4px;
+        padding:16px 20px 20px;
+        background:rgba(8,28,16,.92);
+        backdrop-filter:blur(14px);
+        -webkit-backdrop-filter:blur(14px);
+        border-bottom:1px solid rgba(255,255,255,.15);
+    }
+
+    body > header .nav-links.open{ display:flex; }
+
+    body > header .nav-links a{ padding:12px 14px; }
+
+    body > header .nav-links a.nav-login{
+        margin:8px 0 0;
+        text-align:center;
+    }
+}
+
+/* ===== MOBILE ===== */
+@media (max-width:760px){
+    body{ padding:calc(var(--header-h) + 20px) 16px 24px; }
+    body > header .container.nav{ padding:0 18px; }
+    body > header .brand small{ display:none; }
+
+    body .login-card{ flex-direction:column; min-height:0; max-width:460px; }
+    body .login-card .logo-card{
+        padding:40px 28px;
+        border-right:none;
+        border-bottom:1px solid rgba(255,255,255,.18);
+    }
+    body .login-card .logo-card .item-img{ width:84px; margin-bottom:20px; }
+    body .login-card .accent-line{ margin:18px 0 14px; }
+    body .login-card .login-box{ padding:40px 28px 44px; }
+    body .login-card .subtitle{ margin-bottom:32px; }
+}
+
+/* ===== POP-UP / NOTICE =====
+   Default look = red (error, failed attempt, warning, close).
+   Add class "success" (or data-type="success") for the green version:
+   document.getElementById('mydiv').classList.add('success');   */
+:is(#noticePopover, #mydiv){
+    --pop-main:#d64545;
+    --pop-dark:#a32d2d;
+    --pop-soft:#fdecea;
+    --pop-ring:rgba(214,69,69,.28);
+
+    box-sizing:border-box;
+    width:min(92vw, 380px);
+    margin:auto;
+    padding:40px 30px 28px;
+    border:none;
+    border-radius:22px;
+    text-align:center;
+    color:#2a3530;
+    font-family:'Inter', system-ui, sans-serif;
+    background:
+        linear-gradient(90deg, var(--pop-main), var(--pop-dark)) top / 100% 6px no-repeat,
+        radial-gradient(circle at 50% -10%, var(--pop-soft), transparent 55%),
+        #ffffff;
+    box-shadow:
+        0 2px 4px rgba(0,0,0,.08),
+        0 28px 60px rgba(0,0,0,.4);
+    overflow:hidden;
+}
+
+:is(#noticePopover, #mydiv).success,
+:is(#noticePopover, #mydiv)[data-type="success"]{
+    --pop-main:#2fb862;
+    --pop-dark:#1f9a4d;
+    --pop-soft:#e9faee;
+    --pop-ring:rgba(47,184,98,.3);
+}
+
+:is(#noticePopover, #mydiv) *{ box-sizing:border-box; }
+
+:is(#noticePopover, #mydiv)[open],
+:is(#noticePopover, #mydiv):popover-open{
+    animation:popIn .38s cubic-bezier(.2,1.1,.3,1) both;
+}
+
+/* ----- Icon (red "!" by default, green check for success) ----- */
+:is(#noticePopover, #mydiv) h2::before{
+    content:"";
+    display:block;
+    width:64px;
+    height:64px;
+    margin:0 auto 18px;
+    border-radius:50%;
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23a32d2d' d='M10.6 5h2.8l-.5 9h-1.8l-.5-9zM12 16.2a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8z'/%3E%3C/svg%3E") center / 34px no-repeat,
+        var(--pop-soft);
+    box-shadow:0 0 0 8px var(--pop-soft), 0 0 0 1px var(--pop-ring) inset;
+    animation:iconPulse 2.2s ease-out .4s infinite;
+}
+:is(#noticePopover, #mydiv).success h2::before,
+:is(#noticePopover, #mydiv)[data-type="success"] h2::before{
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%231f9a4d' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='M5.5 12.5l4.2 4.2 8.8-9'/%3E%3C/svg%3E") center / 34px no-repeat,
+        var(--pop-soft);
+}
+
+/* ----- Text ----- */
+:is(#noticePopover, #mydiv) h2{
+    margin:0 0 10px;
+    font-size:1.3rem;
+    font-weight:700;
+    letter-spacing:-.01em;
+    line-height:1.3;
+    color:var(--pop-dark);
+}
+
+/* divider line under the title */
+:is(#noticePopover, #mydiv) hr{
+    width:100%;
+    height:1px;
+    margin:14px 0 16px;
+    padding:0;
+    border:none;
+    background:linear-gradient(90deg, transparent, var(--pop-ring), transparent);
+}
+
+/* message text: forced readable even if it sits inside .login-card (which has white text) */
+:is(#noticePopover, #mydiv) :is(p, span, div, small, .subtitle):not(button *){
+    display:block;
+    margin:0;
+    padding:0;
+    font-size:.92rem;
+    font-weight:400;
+    line-height:1.65;
+    letter-spacing:normal;
+    text-transform:none;
+    text-shadow:none;
+    opacity:1;
+    color:#56655d;
+}
+
+/* ----- Button (red: close / dismiss) ----- */
+:is(#noticePopover, #mydiv) button{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:auto;
+    height:auto;
+    min-width:140px;
+    margin:24px 0 0;
+    padding:12px 30px;
+    border:none;
+    border-radius:12px;
+    font:inherit;
+    font-size:.92rem;
+    font-weight:600;
+    letter-spacing:.3px;
+    color:#fff;
+    cursor:pointer;
+    background:linear-gradient(135deg, #d64545, #a32d2d);
+    box-shadow:0 8px 18px rgba(163,45,45,.32);
+    transition:transform .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+
+:is(#noticePopover, #mydiv) button:hover{
+    transform:translateY(-2px);
+    filter:brightness(1.06);
+    box-shadow:0 12px 24px rgba(163,45,45,.42);
+}
+
+:is(#noticePopover, #mydiv) button:active{
+    transform:translateY(0) scale(.97);
+}
+
+:is(#noticePopover, #mydiv) button:focus-visible{
+    outline:3px solid rgba(214,69,69,.35);
+    outline-offset:3px;
+}
+
+/* Want the button green on success popups? Uncomment:
+:is(#noticePopover, #mydiv).success button{
+    background:linear-gradient(135deg, #2fb862, #1f9a4d);
+    box-shadow:0 8px 18px rgba(47,184,98,.35);
+}
+:is(#noticePopover, #mydiv).success button:hover{ box-shadow:0 12px 24px rgba(47,184,98,.45); }
+:is(#noticePopover, #mydiv).success button:focus-visible{ outline-color:rgba(47,184,98,.4); }
+*/
+
+/* ----- Backdrop ----- */
+:is(#noticePopover, #mydiv)::backdrop{
+    background:rgba(8,20,14,.55);
+    -webkit-backdrop-filter:blur(5px);
+    backdrop-filter:blur(5px);
+    animation:fadeIn .25s ease both;
+}
+
+@keyframes popIn{
+    from{ opacity:0; transform:translateY(16px) scale(.92); }
+    to{ opacity:1; transform:translateY(0) scale(1); }
+}
+@keyframes fadeIn{
+    from{ opacity:0; }
+    to{ opacity:1; }
+}
+@keyframes iconPulse{
+    0%{ box-shadow:0 0 0 8px var(--pop-soft), 0 0 0 8px var(--pop-ring); }
+    100%{ box-shadow:0 0 0 8px var(--pop-soft), 0 0 0 22px rgba(255,255,255,0); }
+}
+
+@media (prefers-reduced-motion:reduce){
+    :is(#noticePopover, #mydiv),
+    :is(#noticePopover, #mydiv)::backdrop,
+    :is(#noticePopover, #mydiv) h2::before{ animation:none !important; }
+}
+:is(#noticePopover, #mydiv).success button{
+    background:linear-gradient(135deg, #2fb862, #1f9a4d);
+    box-shadow:0 8px 18px rgba(47,184,98,.35);
+}
+:is(#noticePopover, #mydiv).success button:hover{
+    box-shadow:0 12px 24px rgba(47,184,98,.45);
+}
+:is(#noticePopover, #mydiv).success button:focus-visible{
+    outline-color:rgba(47,184,98,.4);
+}
+</style>
+
+</body>
+</html>

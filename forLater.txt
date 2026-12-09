@@ -1,0 +1,65 @@
+
+/ ADD INPUT BOTTON  /
+
+<button type="button"
+onclick="addInput('text', 'name[]', 'item', 'PlaceHolder', Function)">
++ Add
+</button>
+
+/ END ADD INPUT BOTTON /
+
+/ FORM /
+<form id="myForm">
+    <label>Name:</label>
+    <input type="text" name="name" required>
+
+    <label>Email:</label>
+    <input type="email" name="email" required>
+
+    <button type="submit">Submit</button>
+</form>
+
+    /FOR FLASK/
+<form action="/save" method="POST">
+    <input type="text" name="name" placeholder="Name">
+    <input type="email" name="email" placeholder="Email">
+
+    <button type="submit">Submit</button>
+</form>
+
+@app.route("/save", methods=["POST"])
+def save():
+    name = request.form.get("name")
+    email = request.form.get("email")
+
+    print(name)
+    print(email)
+
+    return "Form received!"
+    /END o' FLASK/
+
+/ END FORM/
+
+/ADD INPUT/
+<button onclick="addInput(divID, type, name, id, placeholder, size = "315px",thenWhere)"></button>
+
+
+/ ASYNC AWAIT / 
+async function getItem() {
+    let response = await fetch('/getItem');
+
+    let data = await response.json();
+
+    console.log(data.name);     // Microscope
+    console.log(data.quantity); // 5
+}
+
+@app.route('/getItem')
+def get_item():
+    return {"name": "Microscope", "quantity": 5}
+
+
+// SQL Remove null
+-- database: c:\Users\PISONETADMIN-1\Downloads\11.27 part2-20261129T191745Z-1-001\11.27 part2\sql.db
+
+UPDATE Items SET Remarks = "" WHERE Remarks IS NULL;

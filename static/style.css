@@ -1,0 +1,257 @@
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+
+
+
+/* MAIN CONTAINER */
+
+.container{
+
+    width:1100px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:70px;
+}
+
+/* LOGO CARD */
+
+.logo-card{
+
+    width:370px;
+    height:500px;
+    background:white;
+    border-radius:30px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    box-shadow:0 15px 40px rgba(0,0,0,.25);
+
+}
+
+.logo-card img{
+    width:230px;
+}
+
+.logo-card h2 {
+    margin-top:35px;
+    text-align:center;
+    font-family:Georgia, serif;
+    font-size:36px;    
+    font-weight:bold;
+    line-height:1.2;
+    color:#302514;
+}
+/* LOGIN BOX */
+
+.login-box{
+    width:480px;
+    padding:50px;
+    border-radius:30px;
+    background:rgba(255,255,255,.12);
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,.2);
+    box-shadow:
+    0 8px 32px rgba(0,0,0,.25);
+}
+
+/* TITLE */
+.login-box h1{
+    text-align:center;
+    font-size:52px;
+    margin-bottom:45px;
+    font-family:Georgia,serif;
+    color:#ffffff;
+}
+
+
+
+/* INPUT AREA */
+.input-box{
+    position:relative;
+    margin-bottom:35px;
+}
+.input-box input{
+    width:100%;
+    padding:12px 45px 12px 0;
+    background:transparent;
+    border:none;
+    outline:none;
+    border-bottom:2px solid rgba(255,255,255,.8);
+    color:white;
+    font-size:18px;
+}
+
+.input-box input::placeholder{
+    color:white;
+}
+/* BUTTON */
+
+button{
+    width:290px;
+    height:55px;
+    margin:auto;
+    display:block;
+    border:none;
+    border-radius:40px;
+    background:#4f6f35;
+    color:white;
+    font-size:24px;
+    font-family:Georgia,serif;
+    cursor:pointer;
+    transition:.3s;
+}
+
+button:hover{
+    background:#385122;
+    transform:translateY(-2px);
+}
+
+.icon{
+    position:absolute;
+    right:8px;
+    top:8px;
+    font-size:20px;
+    color:#2f4722;
+}
+
+#createAccount.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.6);
+    overflow-y: auto;
+    padding: 20px;
+}
+
+#createAccount.modal.show {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#createAccount .modal-content {
+    position: relative;
+    width: 100%;
+    max-width: 450px;
+    padding: 30px;
+    background: #fff;
+    color: #222;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+#createAccount .close {
+    position: absolute;
+    top: 10px;
+    right: 16px;
+    font-size: 28px;
+    line-height: 1;
+    color: #666;
+    cursor: pointer;
+}
+
+#createAccount .close:hover {
+    color: #000;
+}
+
+#createAccount .form-header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+#createAccount .form-logo {
+    display: block;
+    width: 80px;
+    height: auto;
+    margin: 0 auto 10px;
+}
+
+#createAccount .form-header h2 {
+    margin: 2px 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1b4d2b;
+}
+
+#createAccount .form-header h4 {
+    margin: 12px 0 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #444;
+}
+
+#createAccount .col {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 15px;
+}
+
+#createAccount .col label {
+    margin-bottom: 5px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #222;
+}
+
+#createAccount .col input {
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background: #fff;
+    color: #222;
+    font-size: 14px;
+}
+
+#createAccount .col input:focus {
+    outline: none;
+    border-color: #2e7d32;
+    box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.15);
+}
+
+#createAccount .confirm-btn {
+    display: flex;
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    background: #2e7d32;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+#createAccount .confirm-btn:hover {
+    background: #256628;
+}
+
+.form-extra {
+    display: flex;
+    flex-direction: column;
+    align-items: right;
+    gap: 12px;
+    width: 100%;
+    margin-top: 15px;
+}
+
+.form-extra a {
+    white-space: nowrap;
+    font-size: 14px;
+    color: #fff;
+    text-decoration: underline;
+}
+
+.login-btn {
+    width: 100%;
+}
+

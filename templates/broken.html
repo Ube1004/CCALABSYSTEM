@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Forms</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <style>
+        
+        .return-badge { display:inline-block; padding:4px 10px; border-radius:12px; font-size:13px; white-space:nowrap; }
+        .return-badge.returned { background:#e3f6e8; color:#1e7a3c; }
+        .return-badge.overdue  { background:#b3261e; color:#fff; font-weight:600; }
+        .return-badge.pending  { background:#eef1f4; color:#555; }
+        .row-action { padding:6px 10px; border-radius:6px; border:1px solid #bbb; cursor:pointer; margin:2px 0; }
+        tr.overdue-row td { background:#fff5f5; }
+        .mat-qty { font-weight:600; }
+        .mat-note { display:block; font-size:12px; opacity:.7; font-style:italic; }
+    </style>
+</head>
+<body>
+
+<script src="{{ url_for('static', filename='script.js') }}" defer></script>
+
+<div class="container">
+
+<div class="sidebar">
+
+    <div class="logo-header">
+         <img src="{{ url_for('static', filename='images/logo.png') }}" class="logo">
+        <h2 class="title">SCIENCE LABORATORY IN CITY COLLEGE OF ANGELES</h2>
+    </div>
+
+    {% if session['role'] == 'superAdmin' %}
+    <button class="menu-btn" onclick="location.href='notification'">🔔 Notifications{% if notif_count %} <span class="notif-badge" style="display:inline-block;min-width:20px;padding:1px 7px;margin-left:6px;border-radius:10px;background:#b3261e;color:#fff;font-size:12px;font-weight:700;text-align:center;">{{ notif_count }}</span>{% endif %}</button>
+    {% endif %}
+    <button class="menu-btn" onclick="location.href='dashboard'">📊 Dashboard</button>
+    <button class="menu-btn" onclick="location.href='borrow'">📥 Borrowing</button>
+    <button class="menu-btn" onclick="location.href='returning'">🔄 Returning</button>
+    <button class="menu-btn active" onclick="location.href='broken'">📋 Forms</button>
+    <button class="menu-btn" onclick="location.href='documentation'">📄 Documentation</button>
+    
+
+   <!-- USER PROFILE AT BOTTOM OF SIDEBAR -->
+    <div class="user-box">
+    <div class="profile-menu">
+
+        <button
+            type="button"
+            class="profile-icon"
+            onclick="toggleProfileMenu()"
+            aria-label="Toggle user profile menu"
+            aria-expanded="false">
+
+            <img
+                src="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6/svgs/solid/circle-user.svg"
+                alt="Profile"
+                width="48"
+                height="48"
+                style="filter: invert(72%) sepia(20%) saturate(700%) hue-rotate(65deg);">
+
+        </button>
+
+            <div class="profile-dropdown" id="profileDropdown">
+
+                <div class="profile-info">
+                    <p class="name">{{ session['username'] }}</p>
+                    
+                </div>
+
+                {% if session['role'] == 'superAdmin' %}
+
+                <button type="button" onclick="openForm('createAccount')">
+                    <i class="fa-solid fa-user-plus"></i>
+                    Create Account
+                </button>
+
+                <button type="button" onclick="manageAccount()">
+                    <i class="fa-solid fa-users-gear"></i>
+                    Manage Account
+                </button>
+
+                {% endif %}
+
+                <div class="dropdown-divider"></div>
+
+                <button
+                    type="button"
+                    class="logout-option"
+                    onclick="logout()">
+
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    Logout
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div> <!-- CLOSE SIDEBAR HERE -->
+
+<div class="main">
+
+    <input
+        type="text"
+        id="formsSearch"
+        placeholder="Search reservations, breakage, requisition..."
+        oninput="searchForms()"
+        style="width:100%; max-width:400px; padding:8px 12px; margin-bottom:15px;">
+
+    <!-- ============================= -->
+    <!-- TABLE 1 - RESERVATION FORM -->
+    <!-- ============================= -->
+
+<div class="table-container">
+    <h2 class="table-title">Reservation Form</h2>
+
+    <div class="table-wrapper">
+
+        <button id="seeAllBtn"
+                onclick="seeAll('tableReservation', 'seeAllBtn', 5)">
+            See All
+        </button>
+
+        <table class="records-table" id="tableReservation">
+            <thead>
+                <tr>
+                    <th>Date of Activity</th>
+                    <th>Time</th>
+                    <th>Nature of Activity</th>
+                    <th>Teacher In Charge</th>
+                    <th>Materials Needed (Qty)</th>
+                    <th>Remarks</th>
+                    <th>Expected Return</th>
+                    <th>Status</th>
+                    <th>More</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+<tbody>
+    {% for group in data %}
+    <tr class="data-row{% if group['state'] == 'overdue' %} overdue-row{% endif %}">
+        <td>{{ group["dateOfUse"] }}</td>
+        <td>{{ group["time"] }}{% if group["endTime"] %} &ndash; {{ group["endTime"] }}{% endif %}</td>
+        <td>{{ group["activity"] }}</td>
+        <td>{{ group["teacher"] }}</td>
+
+        <td>
+            {% for m in group["materials"] %}
+                <div>{{ m["name"] }} <span class="mat-qty">&times; {{ m["qty"] }}</span></div>
+            {% endfor %}
+        </td>
+
+        <td>{{ group["remarks"] or "-" }}</td>
+        <td>{{ group["expectedReturn"] or "-" }}</td>
+
+        <td>
+            {% if group["state"] == "returned" %}
+                <span class="return-badge returned">Returned {{ group["returnedAt"] }}</span>
+            {% elif group["state"] == "overdue" %}
+                <span class="return-badge overdue">&#9200; Overdue &middot; {{ group["daysOverdue"] }} day{{ '' if group["daysOverdue"] == 1 else 's' }}</span>
+            {% else %}
+                <span class="return-badge pending">Not yet returned</span>
+            {% endif %}
+        </td>
+
+        <td>
+            <button
+                type="button"
+                onclick="openMoreForm(this)"
+                data-group='{{ group | tojson | forceescape }}'>
+                More
+            </button>
+        </td>
+
+        <td>
+            {% if group["state"] != "returned" %}
+            <button
+                type="button"
+                class="row-action"
+                onclick="openReservationModify(this)"
+                data-group='{{ group | tojson | forceescape }}'>
+                Modify
+            </button>
+            {% else %}-{% endif %}
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="10">No reservations yet.</td></tr>
+    {% endfor %}
+</tbody>
+        </table>
+
+    </div>
+</div>
+
+
+    <!-- ============================= -->
+    <!-- TABLE 2 - BREAKAGE FORM -->
+    <!-- ============================= -->
+
+    <div class="table-container">
+
+    <h2 class="table-title">Breakage Form</h2>
+
+    <div class="table-wrapper">
+
+        <button id="seeAllBreakageBtn"
+                onclick="seeAll('tableBreakage', 'seeAllBreakageBtn', 5)">
+            See All
+        </button>
+
+        <table class="records-table" id="tableBreakage">
+
+            <thead>
+    <tr>
+        <th>Date</th>
+        <th>Subject</th>
+        <th>Group Leader</th>
+        <th>Instructor Name</th>
+        <th>Course &amp; Section</th>
+        <th>Items</th>
+        <th>Total Amount</th>
+        <th>Expected Date to Pay</th>
+        <th>Payment</th>
+        <th>More</th>
+        <th>Action</th>
+    </tr>
+</thead>
+
+<tbody>
+
+    {% for report in breakage_data %}
+    <tr class="data-row{% if report['payState'] == 'overdue' %} overdue-row{% endif %}">
+        <td>{{ report["date"] }}</td>
+        <td>{{ report["subject"] }}</td>
+        <td>{{ report["groupLeader"] }}</td>
+        <td>{{ report["instructor"] }}</td>
+        <td>{{ report["courseSection"] }}</td>
+        <td>
+            {% for i in report["items"] %}
+                <div>{{ i["item"] }}</div>
+            {% endfor %}
+        </td>
+        <td>₱{{ "%.2f"|format(report["totalAmount"]) }}</td>
+        <td>{{ report["expectedPayDate"] or "-" }}</td>
+        <td>
+            {% if report["payState"] == "paid" %}
+                <span class="return-badge returned">Paid {{ report["paidAt"] }}</span>
+            {% elif report["payState"] == "overdue" %}
+                <span class="return-badge overdue">&#9200; Overdue &middot; {{ report["daysOverdue"] }} day{{ '' if report["daysOverdue"] == 1 else 's' }}</span>
+            {% else %}
+                <span class="return-badge pending">Unpaid</span>
+            {% endif %}
+        </td>
+        
+        <td>
+            <button
+                type="button"
+                onclick="openBreakageMore(this)"
+                data-record='{{ report | tojson | forceescape }}'>
+                More
+            </button>
+        </td>
+        <td>
+            {% if report["payState"] != "paid" %}
+            <button type="button" class="row-action"
+                    onclick="markBreakagePaid({{ report['breakageID'] }})">
+                Mark as Paid
+            </button>
+            {% else %}-{% endif %}
+        </td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="11">No breakage reports yet.</td>
+    </tr>
+    {% endfor %}
+</tbody>
+
+        </table>
+    </div>
+
+</div>
+
+
+    <!-- ============================= -->
+    <!-- TABLE 3 - REQUISITION FORM -->
+    <!-- ============================= -->
+
+    <div class="table-container">
+
+    <h2 class="table-title">Requisition Form</h2>
+
+    <div class="table-wrapper">
+
+        <button id="seeAllRequisitionBtn"
+                onclick="seeAll('tableRequisition', 'seeAllRequisitionBtn', 5)">
+            See All
+        </button>
+
+        <table class="records-table" id="tableRequisition">
+
+            <thead>
+    <tr>
+        <th>Experiment No.</th>
+        <th>Title</th>
+        <th>Course / Section</th>
+        <th>Group Leader</th>
+        <th>Date Borrowed</th>
+        <th>Expected Return</th>
+        <th>Apparatus</th>
+        <th>Status</th>
+        <th>More</th>
+        <th>Action</th>
+    </tr>
+</thead>
+
+<tbody>
+    {% for req in requisition_data %}
+    <tr class="data-row{% if req['state'] == 'overdue' %} overdue-row{% endif %}">
+        <td>{{ req["ExperimentNo"] }}</td>
+        <td>{{ req["Title"] }}</td>
+        <td>{{ req["CourseSection"] }}</td>
+        <td>{{ req["GroupLeader"] }}</td>
+        <td>{{ req["DateBorrowed"] }}</td>
+        <td>{{ req["ExpectedReturnDate"] or "-" }}</td>
+        <td>
+            {% for i in req["items"] %}
+                <div>{{ i["ItemName"] }} <span class="mat-qty">&times; {{ i["Quantity"] }}</span></div>
+            {% endfor %}
+        </td>
+        <td>
+            {% if req["state"] == "returned" %}
+                <span class="return-badge returned">Returned {{ req["DateReturned"] }}</span>
+            {% elif req["state"] == "overdue" %}
+                <span class="return-badge overdue">&#9200; Overdue &middot; {{ req["daysOverdue"] }} day{{ '' if req["daysOverdue"] == 1 else 's' }}</span>
+            {% else %}
+                <span class="return-badge pending">{{ req["Status"] or "Pending" }}</span>
+            {% endif %}
+        </td>
+        <td>
+            <button
+                type="button"
+                onclick="openRequisitionMore(this)"
+                data-record='{{ req | tojson | forceescape }}'>
+                More
+            </button>
+        </td>
+        <td>
+            {% if req["state"] != "returned" %}
+            <button type="button" class="row-action"
+                    onclick="confirmRequisitionReturn({{ req['RequisitionID'] }})">
+                Confirm Return
+            </button>
+            {% else %}-{% endif %}
+        </td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="10">No requisition forms yet.</td>
+    </tr>
+    {% endfor %}
+</tbody>
+
+        </table>
+    </div>
+
+</div>
+
+<!-- Reservation: modify / confirm return -->
+<div id="resModifyForm" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeForm('resModifyForm')">&times;</span>
+        <h3>Modify Reservation</h3>
+
+        <div id="resModifySummary"></div>
+
+        <div class="col">
+            <label>Expected Return Date:</label>
+            <input type="date" id="resExpectedReturn">
+        </div>
+
+        <div class="button-group">
+            <button type="button" class="scan-btn" onclick="saveReservationModify()">Save Expected Return</button>
+            <button type="button" class="confirm-btn" onclick="confirmReservationReturn()">Confirm Return</button>
+        </div>
+    </div>
+</div>
+
+<div id="moreForm" class="modal">
+
+    <div class="modal-content">
+    <span class="close" onclick="closeForm('moreForm')">&times;</span>
+        <h3 id="moreTitle">Reservation Details</h3>
+
+        <div id="moreContent"></div>
+
+        
+    </div>
+</div>
+
+<!--Create account-->
+
+        <div id="createAccount" class="modal">
+
+            <div class="modal-content large-form">
+
+                <span class="close" onclick="closeForm('createAccount')">
+                    &times;
+                </span>
+
+                <div class="form-header">
+                                    <img
+                    src="{{ url_for('static', filename='images/logo(1).png') }}"
+                    class="form-logo"
+                    alt="CCA Logo">
+
+                    <h2>
+                        CITY COLLEGE OF ANGELES
+                    </h2>
+
+                    <h2>
+                        Angeles City
+                    </h2>
+
+                    <h2>
+                        SCIENCE LABORATORY
+                    </h2>
+
+                    <h4>
+                       Registration
+                    </h4>
+
+                </div>
+
+                <div class="col">
+                    <label>
+                        Name:
+                    </label>
+
+                    <input
+                        type="text"
+                        id="createName"
+                        name="createName"
+                        data-validate="name">
+                </div>
+
+        <div class="col"> 
+            <label>Password:</label> 
+            <input 
+                type="Password" 
+                id="createPassword"
+                minlength="8"
+                title="Password must be at least 8 characters, contain one capital letter, and contain one special character."
+            >
+        </div>
+         <button
+                        class="confirm-btn"
+                        onclick="confirmCreate()"
+                        id="confirmCreate"
+                        style="display:block;">
+                        Confirm Create
+                    </button>
+                </div>
+
+                   
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!--Manage account-->
+
+         <div id="manageAccount" class="modal">
+    <div class="modal-content large-form">
+        <span class="close" onclick="closeForm('manageAccount')">&times;</span>
+
+        <div class="form-header">
+                            <img
+                    src="{{ url_for('static', filename='images/logo(1).png') }}"
+                    class="form-logo"
+                    alt="CCA Logo">
+            <h2>CITY COLLEGE OF ANGELES</h2>
+            <h2>Angeles City</h2>
+            <h3>SCIENCE LABORATORY</h3>
+            <h4>BORROWER'S FORM</h4>
+        </div>
+
+        <table class="account-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="accountTableBody">
+                <!-- java skrep -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+        <!-- User Details -->
+<div id="manageUserDetails" class="modal">
+    <div class="modal-content large-form">
+        <span class="close" onclick="closeForm('manageUserDetails')">&times;</span>
+
+        <h2>ACCOUNT MANAGEMENT</h2>
+
+        <div class="col">
+            <label>User ID:</label>
+            <input type="text" id="userID" readonly>
+        </div>
+
+        <div class="col">
+            <label>Name:</label>
+            <input type="text" id="userName" data-validate="name">
+        </div>
+
+        <div class="col"> 
+            <label>Password:</label> 
+            <input 
+                type="password" 
+                id="userPassword"
+                minlength="8"
+                pattern="(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,}"
+                title="Password must be at least 8 characters, contain one capital letter, and contain one special character."
+                placeholder = "Leave empty to keep password unchanged"
+                >
+        </div>
+
+        <div class="col">
+    <label>Status:</label>
+    <select id="userStatus">
+        <option value="Admin">Admin</option>
+        <option value="superAdmin">superAdmin</option>
+    </select>
+</div>
+
+        <button onclick="saveUserChanges()">Save Changes</button>
+        <button onclick="deleteUser()">Delete User</button>
+
+    </div>
+</div>
+
+
+
+
+    </div>
+
+</div>
+</body>
+</html>

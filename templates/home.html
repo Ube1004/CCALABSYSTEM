@@ -1,0 +1,877 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CCA | Science Laboratory Equipment Management</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="animations.css">
+    <script src="{{ url_for('static', filename='script1.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style1.css') }}">
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<header>
+    <div class="container nav">
+        <a href="#home" class="brand">
+           <div class="brand-icon">🔬</div>
+            <div>
+                <strong>CCA Science Laboratory</strong>
+                <small>Equipment Management System</small>
+            </div>
+        </a>
+
+        <button class="menu-btn" id="menuBtn"
+            aria-label="Toggle menu" aria-expanded="false">☰</button>
+
+        <nav class="nav-links" id="navLinks">
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#features">Features</a>
+            <a href="#documentation">Documentation</a>
+            <a href="#scope">Scope</a>
+            <a href="#analytics">Analytics</a>
+           <a href="{{ url_for('gotologin') }}" class="nav-login">
+    Admin Login
+</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+
+<!-- HERO SECTION -->
+<section class="hero" id="home">
+    <div class="container hero-grid">
+        <div>
+            <span class="pill">CITY COLLEGE OF ANGELES</span>
+
+            <h1>
+                Science Laboratory Equipment Management System 
+                <span>With Data Analytics and Schedule Conflict.</span>
+            </h1>
+
+            <p>
+                A centralized web-based laboratory equipment
+                management system with QR code technology,
+                digital documentation, camera-based transaction
+                records, data analytics, and automated
+                schedule conflict detection.
+            </p>
+
+            <div class="hero-actions">
+                <a href="#features" class="btn">
+                    Explore Features →
+                </a>
+
+                <a href="#about" class="btn btn-white">
+                    Learn More
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-photo">
+            <img
+                src="https://scontent.fbag4-1.fna.fbcdn.net/v/t1.15752-9/920249122_2374398756714984_7463854834209128673_n.jpg?stp=dst-jpg_s2048x2048_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=9f807c&_nc_eui2=AeH5aWZE9xZjOVEzBRvOPEhxOpJD14eWibA6kkPXh5aJsFtYtOCNJqPu3ZkZoB6mOGmM0rpaOgNJxt_CHi6Opm4L&_nc_ohc=DwWEhBXIpT8Q7kNvwHsXKNB&_nc_oc=AdrFxGCyh04hUJNwLnWzh5eyaR4UMXA_8fd7Q13cFLIOR9Sctfup2yv8Tc_64LnpoIY&_nc_zt=23&_nc_ht=scontent.fbag4-1.fna&_nc_ss=7b3a8&oh=03_Q7cD7AG9i6Livml3gogDg7yviwGKByk2fywglLKqqn9g0mBAfA&oe=6B2FAB75"
+                alt="Science laboratory">
+
+            <div class="floating-note">
+                ✓ Secure Admin & Super Admin Management
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- HIGHLIGHTS -->
+<div class="highlights">
+    <div class="container">
+        <div class="highlight-grid">
+            <div class="highlight">
+                <strong>02</strong>
+                <span>Authorized User Roles</span>
+            </div>
+
+            <div class="highlight">
+                <strong>04</strong>
+                <span>Integrated Digital Forms</span>
+            </div>
+
+            <div class="highlight">
+                <strong>QR</strong>
+                <span>Equipment Identification</span>
+            </div>
+
+            <div class="highlight">
+                <strong>24/7</strong>
+                <span>Potential Digital Access*</span>
+            </div>
+        </div>
+
+        <p class="footnote">
+            *Subject to hosting, connectivity, and authorization.
+        </p>
+    </div>
+</div>
+
+<!-- ABOUT SECTION -->
+<section class="section" id="about">
+    <div class="container about-grid">
+
+        <div class="about-img">
+            <img
+                src="https://scontent.fcrk1-1.fna.fbcdn.net/v/t1.15752-9/920862427_1768701048157134_3765517051712321729_n.jpg?stp=dst-jpg_s2048x2048_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=9f807c&_nc_eui2=AeG-BjTnB976xFrYZ-rp1qUHy9G9jPaJ9KXL0b2M9on0pUxZpU3KE0vTmCLmEHnEjb6RwwoMb34qHV4xpos9-KnW&_nc_ohc=cmpGWYzDBnMQ7kNvwEw2x_6&_nc_oc=Adom_COS8fnf4PwZuIlp3zBjuvwJUT0ACALix6F1nGgHywjYfRbVI9A6Rsm6txE9UUw&_nc_zt=23&_nc_ht=scontent.fcrk1-1.fna&_nc_ss=7b3a8&oh=03_Q7cD7AFIL0oucUfxND556x2k5Ocm9Th9GJAQXlR49m_QKaR6Cw&oe=6B2FA73A"
+                alt="Laboratory research equipment">
+        </div>
+
+        <div class="about-text">
+            <div class="eyebrow">01 / ABOUT THE SYSTEM</div>
+
+            <h2 class="section-title">
+                Digital Transformation of Laboratory Transactions
+            </h2>
+
+            <p>
+                The Web-Based Science Laboratory Equipment Management System with
+                 Data Analytics and Schedule Conflict Detection was built specifically 
+                 for the Science Laboratory at City College of Angeles.
+
+            </p>
+
+            <p>
+                Only authorized admins and super admins can access the system 
+                to manage equipment availability, borrowing requests, approvals, 
+                reservations, returns, and log records.
+            </p>
+
+            <p>
+                The system replaces unorganized paper forms with a clean digital platform. 
+                It uses QR code monitoring and timestamped camera documentation to keep everything 
+                clear and transparent.
+            </p>
+
+            <div class="checks">
+                <div>✓ Admin and Super Admin access only</div>
+                <div>✓ QR code issuing and returning</div>
+                <div>✓ Digital forms and transaction records</div>
+                <div>✓ Timestamped camera documentation</div>
+                <div>✓ Inventory and reservation validation</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CORE FEATURES -->
+<section class="section soft" id="features">
+    <div class="container">
+        <div class="eyebrow">02 / CORE SYSTEM FEATURES</div>
+
+        <h2 class="section-title">
+            Integrated Laboratory Management Features
+        </h2>
+
+        <p class="section-desc">
+            Four essential components assist authorized laboratory
+            personnel with equipment transactions, documentation,
+            inventory records, and scheduling.
+        </p>
+
+        <div class="feature-grid">
+
+            <article class="feature-card">
+                <div class="feature-icon">📋</div>
+                <div class="feature-number">FEATURE 01</div>
+
+                <h3>Equipment Request and Approval</h3>
+
+                <p>
+                   Helps admins and super admins easily monitor borrowing requests, 
+                   check what items are available, and review pending lists.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">▦</div>
+                <div class="feature-number">FEATURE 02</div>
+
+                <h3>QR Code Scanning</h3>
+
+                <p>
+                   Uses unique QR codes for each piece of equipment 
+                   when items are borrowed or returned, speeding up 
+                   identification and getting rid of manual logbooks.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">📅</div>
+                <div class="feature-number">FEATURE 03</div>
+
+                <h3>Schedule Conflict Detection</h3>
+
+                <p>
+                    Double-checks reservation dates, time slots, 
+                    and quantities to prevent overlapping schedules 
+                    and stop anyone from borrowing more items than 
+                    are actually in stock.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">📸</div>
+                <div class="feature-number">FEATURE 04</div>
+
+                <h3>Documentation</h3>
+
+                <p>
+                   Includes a built-in camera feature that takes photos 
+                   during borrowing and returns to properly document both 
+                   the borrower and the condition of the equipment.
+
+                </p>
+            </article>
+
+        </div>
+    </div>
+</section>
+
+<!-- DIGITAL DOCUMENTATION -->
+<section class="section" id="documentation">
+    <div class="container">
+        <div class="eyebrow">03 / DIGITAL DOCUMENTATION</div>
+
+        <h2 class="section-title">
+            From Paper Forms to Digital Records
+        </h2>
+
+        <p class="section-desc">
+            The system moves traditional paper forms online, 
+            making it easy to handle borrowing, incident reports, 
+            requisitions, and reservations.
+        </p>
+
+        <div class="doc-grid">
+
+            <article class="doc-card" data-image="/static/images/form1.png">
+                <div class="doc-icon">📝</div>
+                <h3>Borrower's Form</h3>
+                <p>
+                    Keeps a clear record of who is borrowing items, 
+                    what equipment they took, and their scheduled dates.
+                </p>
+            </article>
+
+            <article class="doc-card" data-image="/static/images/form3.png">
+                <div class="doc-icon">⚠️</div>
+                <h3>Breakage Form</h3>
+                <p>
+                   Documents any broken or damaged lab equipment 
+                   along with details about the incident.
+                </p>
+            </article>
+
+            <article class="doc-card" data-image="/static/images/form4.png">
+                <div class="doc-icon">📄</div>
+                <h3>Requisition Slip</h3>
+                <p>
+                    Records new equipment requests, 
+                    quantities, and other important details.
+                </p>
+            </article>
+
+            <article class="doc-card" data-image="/static/images/form2.png">
+                <div class="doc-icon">🗓️</div>
+                <h3>Reservation Form</h3>
+                <p>
+                   Handles equipment reservations for specific 
+                   dates and time slots.
+                </p>
+            </article>
+
+        </div>
+    </div>
+</section>
+
+<!-- SYSTEM WORKFLOW -->
+<section class="section workflow" id="workflow">
+    <div class="container">
+        <div class="eyebrow">04 / SYSTEM WORKFLOW</div>
+
+        <h2 class="section-title">
+            How Equipment Transactions Work
+        </h2>
+
+        <p class="section-desc">
+    A simple process handled exclusively by 
+    authorized admin and super admin personnel.
+        </p>
+
+        <div class="steps">
+
+            <div class="step" data-image="/static/images/borrowing1.png">
+                <div class="step-number">01</div>
+                <h3>Borrowing Request</h3>
+                <p>
+                    Admin or Super Admin can enter borrower information,
+                    equipment, quantity, and requested
+                    date and time using digital forms.
+                </p>
+            </div>
+
+            <div class="step" data-image="images/step2.jpg">
+                <div class="step-number">02</div>
+                <h3>Verify Availability</h3>
+                <p>
+                    The Admin and Super Admin check available 
+                    stock and overlapping reservation schedules
+                    before approval.
+                </p>
+            </div>
+
+                 <div class="step" data-image="/static/images/borrowing2.png">
+                <div class="step-number">03</div>
+                <h3>Scan and Document</h3>
+                <p>
+                    Equipment QR codes are scanned during
+                    borrowing. Photographs can document
+                    the custodian and transaction.
+                </p>
+            </div>
+
+             <div class="step" data-image="/static/images/borrowing4.png">
+                <div class="step-number">04</div>
+                <h3>Return and Update</h3>
+                <p>
+                    Returned items are scanned once more or can input the code 
+                    manually, logged, and automatically updated in the inventory records.
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+<script>
+(function () {
+    var popup = document.createElement('div');
+    popup.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:999999;cursor:pointer;color:#fff;';
+
+    var img = document.createElement('img');
+    img.style.cssText = 'max-width:90%;max-height:85%;border-radius:8px;';
+
+    var msg = document.createElement('p');
+    img.onerror = function () { msg.textContent = 'Image not found: ' + img.getAttribute('src'); };
+    img.onload = function () { msg.textContent = ''; };
+
+    popup.appendChild(img);
+    popup.appendChild(msg);
+    document.body.appendChild(popup);
+
+    popup.addEventListener('click', function () {
+        var fade = popup.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200 });
+        fade.onfinish = function () { popup.style.display = 'none'; };
+    });
+
+    document.querySelectorAll('#workflow .step, #documentation .doc-card').forEach(function (card) {
+        card.style.cursor = 'pointer';
+        card.addEventListener('click', function () {
+            msg.textContent = '';
+            img.src = card.getAttribute('data-image');
+            popup.style.display = 'flex';
+
+            popup.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250 });
+            img.animate(
+                [
+                    { opacity: 0, transform: 'scale(0.6) rotate(-3deg)' },
+                    { opacity: 1, transform: 'scale(1) rotate(0deg)' }
+                ],
+                { duration: 400, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }
+            );
+        });
+    });
+})();
+</script>
+</section>
+
+<!-- SCOPE -->
+<section class="section" id="scope">
+    <div class="container scope-grid">
+
+        <div class="scope-text">
+            <div class="eyebrow">05 / SCOPE OF THE STUDY</div>
+
+            <h2 class="section-title">
+                Designed for City College of Angeles
+            </h2>
+
+            <p>
+                This research focuses on a digital equipment
+                borrowing, returning, and inventory management
+                system built for the Science Laboratory of City
+                College of Angeles.
+            </p>
+
+            <p>
+               Only authorized Admin and Super Admin users can log in 
+               to browse inventory, check item availability, handle requests, 
+               and process checkouts and returns.
+            </p>
+
+            <p>
+               Psychology students and faculty are the primary borrowers whose 
+               requests and transactions are logged by authorized personnel, admin and 
+               super admin can input their personal information and equipment requests
+               rather than directly using the administrative side of the system.
+            </p>
+
+            <p>
+                The system covers all official lab equipment managed by the 
+                college's Science Laboratory—featuring digital forms, QR scanning, 
+                photo logging, inventory monitoring, and built-in schedule conflict detection.
+            </p>
+        </div>
+
+        <div class="scope-box">
+            <h3>System Coverage</h3>
+            <div class="scope-item">✓ Admin and Super Admin accounts</div>
+            <div class="scope-item">✓ Equipment availability monitoring</div>
+            <div class="scope-item">✓ Borrowing requests and approval</div>
+            <div class="scope-item">✓ QR code borrowing and returns</div>
+            <div class="scope-item">✓ Borrower's Form</div>
+            <div class="scope-item">✓ Breakage Form</div>
+            <div class="scope-item">✓ Requisition Slip</div>
+            <div class="scope-item">✓ Reservation Form</div>
+            <div class="scope-item">✓ Photo and date documentation</div>
+            <div class="scope-item">✓ Schedule conflict detection</div>
+            <div class="scope-item">✓ Inventory data analytics</div>
+        </div>
+
+    </div>
+</section>
+
+<!-- DATA ANALYTICS -->
+<section class="section soft" id="analytics">
+    <div class="container analytics-grid">
+
+        <div class="analytics-text">
+            <div class="eyebrow">06 / DATA ANALYTICS</div>
+
+            <h2 class="section-title">
+                Equipment Monitoring Through Data Analytics
+            </h2>
+
+            <p>
+               The analytics module gives authorized personnel a 
+               clear visual overview of equipment availability, how often 
+               items get borrowed, and overall lab activity monitoring.
+            </p>
+
+            <p>
+                This sample dashboard uses illustrative
+                statistics, not actual laboratory records.
+            </p>
+        </div>
+
+        <div class="dashboard">
+            <div class="dashboard-head">
+                <h3>Equipment Overview</h3>
+                <span class="sample">SAMPLE DATA</span>
+            </div>
+
+            <div class="stats">
+                <div class="stat">
+                    <strong>120</strong>
+                    <small>Total Equipment</small>
+                </div>
+                <div class="stat">
+                    <strong>86</strong>
+                    <small>Available</small>
+                </div>
+                <div class="stat">
+                    <strong>34</strong>
+                    <small>Borrowed</small>
+                </div>
+            </div>
+
+            <div class="chart">
+                <h4>Data Borrowing Activity</h4>
+
+                <div class="bars">
+                    <div class="bar" style="--height:40%"></div>
+                    <div class="bar" style="--height:65%"></div>
+                    <div class="bar" style="--height:50%"></div>
+                    <div class="bar" style="--height:85%"></div>
+                    <div class="bar" style="--height:70%"></div>
+                    <div class="bar" style="--height:95%"></div>
+                </div>
+
+
+            </div>
+        </div>
+
+    </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+    <div class="container">
+
+        <div class="footer-grid">
+            <div>
+                <h3>CCA Science Laboratory</h3>
+                <p>
+                    Web-Based Science Laboratory Equipment
+                    Management System with Data Analytics
+                    and Schedule Conflict Detection.
+                </p>
+                <p>City College of Angeles</p>
+            </div>
+
+            <div>
+                <h4>Quick Links</h4>
+                <a href="#home">Home</a>
+                <a href="#about">About the System</a>
+                <a href="#features">Core Features</a>
+                <a href="#documentation">Digital Documentation</a>
+                <a href="#scope">Scope of the Study</a>
+                <a href="#analytics">Data Analytics</a>
+            </div>
+
+            <div>
+                <h4>Policies & Access</h4>
+
+                <a href="#" data-modal="privacyModal">
+                    Privacy Policy
+                </a>
+
+                <a href="#" data-modal="termsModal">
+                    Terms & Conditions
+                </a>
+<a href="{{ url_for('gotologin') }}">
+    Admin / Super Admin Access
+</a>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            &copy; <span id="footerYear"></span>
+            Science Laboratory Equipment Management System
+            | City College of Angeles
+            | Academic System Prototype
+        </div>
+
+    </div>
+</footer>
+
+<!-- PRIVACY POLICY -->
+<div class="modal" id="privacyModal" role="dialog"
+     aria-modal="true" aria-labelledby="privacyTitle" hidden>
+
+    <div class="modal-content">
+        <button class="modal-close" aria-label="Close">×</button>
+
+        <h2 id="privacyTitle">Privacy Policy</h2>
+
+        <p>
+            This draft privacy notice is intended for an
+            academic prototype and requires institutional
+            review before official deployment.
+        </p>
+
+        <h3>Information Processed</h3>
+        <p>
+            Borrower details, equipment identification,
+            borrowing and returning records, reservation
+            schedules, incident documentation, and
+            transaction photographs may be processed.
+        </p>
+
+        <h3>Purpose of Processing</h3>
+        <p>
+            Information is intended for laboratory equipment
+            management, verification, inventory monitoring,
+            accountability, and administrative records.
+        </p>
+
+        <h3>Authorized Access</h3>
+        <p>
+            System access is restricted to authorized
+            Admin and Super Admin personnel according
+            to assigned permissions.
+        </p>
+
+        <h3>Camera Documentation</h3>
+        <p>
+            Transaction photographs should be collected
+            only with appropriate notice, authorization,
+            and a legitimate documentation purpose.
+        </p>
+
+        <h3>Security and Retention</h3>
+        <p>
+            Production deployment requires secure storage,
+            access controls, defined retention periods,
+            and appropriate procedures for data requests.
+        </p>
+
+        <h3>Data Privacy</h3>
+        <p>
+            The final institutional policy must comply
+            with applicable Philippine privacy laws,
+            including the Data Privacy Act of 2012.
+        </p>
+    </div>
+</div>
+
+<!-- TERMS AND CONDITIONS -->
+<div class="modal" id="termsModal" role="dialog"
+     aria-modal="true" aria-labelledby="termsTitle" hidden>
+
+    <div class="modal-content">
+        <button class="modal-close" aria-label="Close">×</button>
+
+        <h2 id="termsTitle">Terms & Conditions</h2>
+
+        <p>
+            These are proposed terms for the academic
+            prototype, not an approved college policy.
+        </p>
+
+        <h3>1. Authorized Access</h3>
+        <p>
+            Only designated Admin and Super Admin personnel
+            are permitted to access the system.
+        </p>
+
+        <h3>2. Proper Usage</h3>
+        <p>
+            The system must be used for legitimate
+            laboratory equipment management activities.
+        </p>
+
+        <h3>3. Account Security</h3>
+        <p>
+            Users must protect their login credentials
+            and follow assigned access permissions.
+        </p>
+
+        <h3>4. Documentation Accuracy</h3>
+        <p>
+            All equipment transactions and supporting
+            documentation must be accurate and relevant.
+        </p>
+
+        <h3>5. Equipment Accountability</h3>
+        <p>
+            Damaged, missing, and broken equipment
+            should be recorded using the appropriate forms.
+        </p>
+
+        <h3>6. Institutional Approval</h3>
+        <p>
+            Final terms must be reviewed and approved by
+            relevant college administrators.
+        </p>
+    </div>
+</div>
+
+<!-- TERMS AND CONDITIONS -->
+<div class="modal" id="termsModal" role="dialog"
+     aria-modal="true" aria-labelledby="termsTitle">
+
+    <div class="modal-content">
+        <span class="modal-close" aria-label="Close">&times;</span>
+
+        <h2 id="termsTitle">Terms &amp; Conditions</h2>
+
+        <p>
+            These are proposed terms for the academic
+            prototype, not an approved college policy.
+        </p>
+
+        <h3>1. Authorized Access</h3>
+        <p>
+            Only designated Admin and Super Admin personnel
+            are permitted to access the system.
+        </p>
+
+        <h3>2. Proper Usage</h3>
+        <p>
+            The system must be used for legitimate
+            laboratory equipment management activities.
+        </p>
+
+        <h3>3. Account Security</h3>
+        <p>
+            Users must protect their login credentials
+            and follow assigned access permissions.
+        </p>
+
+        <h3>4. Documentation Accuracy</h3>
+        <p>
+            All equipment transactions and supporting
+            documentation must be accurate and relevant.
+        </p>
+
+        <h3>5. Equipment Accountability</h3>
+        <p>
+            Damaged, missing, and broken equipment
+            should be recorded using the appropriate forms.
+        </p>
+
+        <h3>6. Institutional Approval</h3>
+        <p>
+            Final terms must be reviewed and approved by
+            relevant college administrators.
+        </p>
+    </div>
+</div>
+
+<!-- PRIVACY POLICY -->
+<div class="modal" id="privacyModal" role="dialog"
+     aria-modal="true" aria-labelledby="privacyTitle">
+
+    <div class="modal-content">
+        <span class="modal-close" aria-label="Close">&times;</span>
+
+        <h2 id="privacyTitle">Privacy Policy</h2>
+
+        <p>
+            This is a proposed privacy policy for the academic
+            prototype, not an approved college policy.
+        </p>
+
+        <h3>1. Information We Collect</h3>
+        <p>
+            The system records borrower details, equipment
+            transactions, reservation schedules, and
+            supporting photographs.
+        </p>
+
+        <h3>2. How Information Is Used</h3>
+        <p>
+            Information is used only for laboratory equipment
+            management, documentation, and reporting.
+        </p>
+
+        <h3>3. Access to Records</h3>
+        <p>
+            Only authorized Admin and Super Admin personnel
+            may view or manage stored records.
+        </p>
+
+        <h3>4. Data Protection</h3>
+        <p>
+            Reasonable measures should be applied to protect
+            records from unauthorized access, loss, or misuse.
+        </p>
+
+        <h3>5. Photographs and Documentation</h3>
+        <p>
+            Photographs taken during transactions are used
+            only to document the custodian and the equipment.
+        </p>
+
+        <h3>6. Institutional Approval</h3>
+        <p>
+            The final policy must be reviewed and approved by
+            relevant college administrators.
+        </p>
+    </div>
+</div>
+
+<!-- ADMIN LOGIN INFORMATION -->
+<div class="modal" id="loginModal" role="dialog"
+     aria-modal="true" aria-labelledby="loginTitle">
+
+    <div class="modal-content">
+        <span class="modal-close" aria-label="Close">&times;</span>
+
+        <h2 id="loginTitle">Administrative Access</h2>
+
+        <div class="login-note">
+            <p>
+                <strong>Authorized roles:</strong>
+                Admin and Super Admin.
+            </p>
+
+            <p>
+                Only these personnel can browse inventory,
+                check availability, manage requests,
+                and record borrowing and returning.
+            </p>
+
+            <p>
+                This is a front-end prototype. Secure login
+                and backend authentication have not yet
+                been connected.
+            </p>
+        </div>
+    </div>
+</div>
+
+<style>
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px; }
+.modal.open { display: flex; animation: fadeIn .25s ease-out; }
+.modal.closing { display: flex; animation: fadeOut .2s ease-in forwards; }
+.modal-content { position: relative; background: #fff; color: #222; max-width: 600px; width: 100%; max-height: 85vh; overflow-y: auto; border-radius: 12px; padding: 30px; }
+.modal.open .modal-content { animation: popUp .35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.modal.closing .modal-content { animation: popDown .2s ease-in forwards; }
+.modal-close { position: absolute; top: 8px; right: 16px; font-size: 32px; line-height: 1; cursor: pointer; color: #222; transition: transform .2s; }
+.modal-close:hover { transform: rotate(90deg); }
+
+@keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes popUp   { from { opacity: 0; transform: translateY(40px) scale(.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes popDown { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: translateY(20px) scale(.95); } }
+</style>
+
+<script>
+(function () {
+    var modals = document.querySelectorAll('.modal');
+
+    function closeAll() {
+        modals.forEach(function (m) {
+            if (m.classList.contains('open')) {
+                m.classList.remove('open');
+                m.classList.add('closing');
+                setTimeout(function () { m.classList.remove('closing'); }, 200);
+            }
+        });
+    }
+
+    document.addEventListener('click', function (e) {
+        if (e.target.closest('.modal-close') || e.target.classList.contains('modal')) {
+            closeAll();
+            return;
+        }
+
+        var link = e.target.closest('a');
+        if (link) {
+            var text = link.textContent.replace(/\s+/g, ' ').trim().toLowerCase();
+            var id = null;
+
+            if (text.indexOf('terms') !== -1 && text.indexOf('conditions') !== -1) id = 'termsModal';
+            if (text.indexOf('privacy') !== -1) id = 'privacyModal';
+            if (text.indexOf('super admin access') !== -1) id = 'loginModal';
+
+            if (id) {
+                e.preventDefault();
+                var modal = document.getElementById(id);
+                modal.classList.remove('closing');
+                modal.classList.add('open');
+            }
+        }
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeAll();
+    });
+})();
+</script>
+
+</body>
+</html>
