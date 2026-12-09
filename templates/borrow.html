@@ -151,9 +151,11 @@
 
     <button class="qr-btn" onclick="openForm('checkID')">
 
-        
-        📄 
-        Requisition Slip
+        <img 
+        src="{{ url_for('static', filename='images/icon.png') }}"
+        class="qr-icon">
+
+        Borrow Form
 
     </button>
 
@@ -175,11 +177,9 @@
 
 
 
-    <button class="top-btn" onclick="openForm('requisitionForm')">
-        <img 
-        src="{{ url_for('static', filename='images/icon.png') }}"
-        class="qr-icon">
-         Borrowing Form
+    <button class="top-btn" onclick="openReqCheck()">
+
+        📄 Requisition Slip
 
     </button>
 
@@ -609,8 +609,7 @@
                     type="text"
                     id="StudentID"
                     name="StudentID"
-                    placeholder="Enter student ID"
-                    required>
+                    placeholder="Enter student ID">
 
                 <small id="roleNote" style="font-size:12px;opacity:.75;"></small>
 
@@ -741,7 +740,7 @@
 
             <button
                 class="confirm-btn"
-                onclick="if (!validateBorrowForm()) return; confirmborrow(borrowData)"
+                onclick="confirmBorrowAndPrint()"
                 id="confirmBtn"
                 style="display:block">
                 Confirm Borrow
@@ -1367,6 +1366,50 @@
 
         <form method="POST" action="{{ url_for('submit_requisition') }}">
 
+            <!-- Borrower (auto-filled from the ID, same as the Borrow Form) -->
+            {{ student_datalist('reqBorrowerIDs', students) }}
+
+            <div class="row">
+                <div class="col">
+                    <label>Role:</label>
+                    <select id="reqRole" name="Role" onchange="applyReqRole()">
+                        <option value="Student">Student</option>
+                        <option value="Teacher">Teacher / Professor</option>
+                        <option value="Others">Others</option>
+                    </select>
+                </div>
+                <div class="col">
+                    <label id="reqIdLabel">Student ID:</label>
+                    <input type="text" id="reqStudentID" name="StudentID" list="reqBorrowerIDs"
+                           autocomplete="off" placeholder="Enter student ID" onchange="reqLookupBorrower()">
+                    <small id="reqRoleNote" style="font-size:12px;opacity:.75;"></small>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col">
+                    <label>Name:</label>
+                    <input type="text" id="reqName" name="BorrowerName" data-validate="name"
+                           placeholder="Enter full name" required>
+                </div>
+                <div class="col">
+                    <label>Email:</label>
+                    <input type="email" id="reqEmail" name="Email" placeholder="Enter email address" required>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col">
+                    <label>Institute:</label>
+                    <input type="text" id="reqInstitute" name="Institute" placeholder="Enter institute" required>
+                </div>
+                <div class="col">
+                    <label>Contact No.:</label>
+                    <input type="tel" id="reqContact" name="Contact" data-validate="phone" inputmode="numeric"
+                           placeholder="09XXXXXXXXX" pattern="09[0-9]{9}" maxlength="11" required>
+                </div>
+            </div>
+
             <!-- Top Information -->
 
             <div class="row">
@@ -1506,10 +1549,6 @@
 
             <button type="submit">
                 Submit
-            </button>
-
-            <button type="button" onclick="printRequisition()">
-                Print
             </button>
 
         </form>
@@ -1889,6 +1928,275 @@
 
 
 
+<!--check id (requisition)-->
+<div id="reqCheckID" class="modal">
+    <div class="modal-content large-form">
+        <span class="close" onclick="closeForm('reqCheckID')">&times;</span>
+
+        <div class="form-header">
+            <img src="{{ url_for('static', filename='images/logo(1).png') }}"
+                 class="form-logo" alt="CCA Logo">
+            <h2>CITY COLLEGE OF ANGELES</h2>
+            <h2>Angeles City</h2>
+            <h3>SCIENCE LABORATORY</h3>
+            <h4>REQUISITION FORM</h4>
+        </div>
+
+        <div class="col">
+            <label>Who is requisitioning?</label>
+            <select id="reqCheckRole" onchange="applyReqCheckRole()">
+                <option value="Student">Student</option>
+                <option value="Teacher">Teacher / Professor</option>
+                <option value="Others">Others</option>
+            </select>
+
+            <label id="reqCheckIdLabel">Student ID:</label>
+            <input type="text" id="reqCheckStudentID" list="reqBorrowerIDs" autocomplete="off"
+                   onkeydown="if (event.key === 'Enter') { event.preventDefault(); reqCheckNext(); }">
+
+            <button class="confirm-btn" type="button" onclick="reqCheckNext()" style="display:block;">
+                Next
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ================= BORROW SUMMARY (printable, shown after Confirm Borrow) ================= -->
+<div id="borrowSummary" class="modal">
+    <div class="modal-content form-container">
+        <span class="close" onclick="location.reload()">&times;</span>
+
+        <div id="printableBorrow">
+            <div class="form-header">
+                <img src="{{ url_for('static', filename='images/logo(1).png') }}" class="form-logo" alt="CCA Logo">
+                <h2>CITY COLLEGE OF ANGELES</h2>
+                <h3>Institute of Education, Arts and Sciences</h3>
+                <h3>SCIENCE LABORATORY</h3>
+                <h4>BORROWER'S FORM</h4>
+            </div>
+
+            <p><b>Name:</b> <span id="sumBwName"></span></p>
+            <p><b>Role:</b> <span id="sumBwRole"></span> &nbsp; <b>ID:</b> <span id="sumBwID"></span></p>
+            <p><b>Email:</b> <span id="sumBwEmail"></span></p>
+            <p><b>Institute:</b> <span id="sumBwInstitute"></span> &nbsp; <b>Contact No.:</b> <span id="sumBwContact"></span></p>
+            <p><b>Date Borrowed:</b> <span id="sumBwDateB"></span> &nbsp; <b>Date of Return:</b> <span id="sumBwDateR"></span></p>
+            <p><b>Remarks:</b> <span id="sumBwRemarks"></span></p>
+
+            <table border="1" width="100%" cellspacing="0" cellpadding="5">
+                <thead><tr><th style="width:60px;">No.</th><th>Item</th><th>Item Code</th></tr></thead>
+                <tbody id="sumBwItems"></tbody>
+            </table>
+
+            <div class="bk-sign" style="display:flex;justify-content:space-between;gap:20px;margin-top:50px;">
+                <div style="flex:1;text-align:center;"><div class="bk-name" id="sumBwBorrowerSign" style="min-height:18px;font-weight:bold;"></div><div class="bk-line" style="border-top:1px solid #000;padding-top:4px;font-size:12px;">Borrower's Signature</div></div>
+                <div style="flex:1;text-align:center;"><div class="bk-name" id="sumBwApprovedSign" style="min-height:18px;font-weight:bold;"></div><div class="bk-line" style="border-top:1px solid #000;padding-top:4px;font-size:12px;">Approved by</div></div>
+            </div>
+        </div>
+
+        <div class="summary-actions">
+            <button type="button" onclick="printBorrowSummary()">Print Borrower's Form</button>
+            <button type="button" onclick="location.reload()">Done</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================= REQUISITION SUMMARY (printable, shown after Submit) ================= -->
+<div id="requisitionSummary" class="modal">
+    <div class="modal-content form-container">
+        <span class="close" onclick="location.href='{{ url_for('broken') }}'">&times;</span>
+
+        <div id="printableRequisition">
+            <div class="form-header">
+                <img src="{{ url_for('static', filename='images/logo(1).png') }}" class="form-logo" alt="CCA Logo">
+                <h2>CITY COLLEGE OF ANGELES</h2>
+                <h3>Institute of Education, Arts and Sciences</h3>
+                <h3>SCIENCE LABORATORY</h3>
+                <h4>REQUISITION FORM</h4>
+            </div>
+
+            <p><b>Name:</b> <span id="sumRqName"></span> &nbsp; <b>Role:</b> <span id="sumRqRole"></span> &nbsp; <b>ID:</b> <span id="sumRqID"></span></p>
+            <p><b>Email:</b> <span id="sumRqEmail"></span> &nbsp; <b>Contact No.:</b> <span id="sumRqContact"></span></p>
+            <p><b>Institute:</b> <span id="sumRqInstitute"></span></p>
+            <p><b>Course/Section:</b> <span id="sumRqCourse"></span> &nbsp; <b>Experiment No.:</b> <span id="sumRqExp"></span></p>
+            <p><b>Group No.:</b> <span id="sumRqGroup"></span> &nbsp; <b>Title:</b> <span id="sumRqTitle"></span></p>
+            <p><b>Group Leader &amp; Student No.:</b> <span id="sumRqLeader"></span></p>
+            <p><b>Date Borrowed:</b> <span id="sumRqDateB"></span> &nbsp; <b>Expected Return:</b> <span id="sumRqDateR"></span></p>
+
+            <p><b>Member Name &amp; Student No.</b></p>
+            <ol id="sumRqMembers"></ol>
+
+            <table border="1" width="100%" cellspacing="0" cellpadding="5">
+                <thead><tr><th style="width:80px;">Quantity</th><th>Instruments / Apparatus / Materials</th><th>Description</th></tr></thead>
+                <tbody id="sumRqItems"></tbody>
+            </table>
+
+            <div class="bk-sign" style="display:flex;justify-content:space-between;gap:20px;margin-top:50px;">
+                <div style="flex:1;text-align:center;"><div class="bk-name" id="sumRqNoted" style="min-height:18px;font-weight:bold;"></div><div class="bk-line" style="border-top:1px solid #000;padding-top:4px;font-size:12px;">Noted by</div></div>
+                <div style="flex:1;text-align:center;"><div class="bk-name" id="sumRqReceived" style="min-height:18px;font-weight:bold;"></div><div class="bk-line" style="border-top:1px solid #000;padding-top:4px;font-size:12px;">Received by</div></div>
+                <div style="flex:1;text-align:center;"><div class="bk-name" id="sumRqIssued" style="min-height:18px;font-weight:bold;"></div><div class="bk-line" style="border-top:1px solid #000;padding-top:4px;font-size:12px;">Issued by</div></div>
+            </div>
+        </div>
+
+        <div class="summary-actions">
+            <button type="button" onclick="printRequisitionSummary()">Print Requisition</button>
+            <button type="button" onclick="location.href='{{ url_for('broken') }}'">Done</button>
+        </div>
+    </div>
+</div>
+
+<script>
+/* Print appears only AFTER the record is saved (Confirm Borrow / Submit Requisition),
+   same as the Reservation and Breakage forms. */
+(function () {
+    function $(id) { return document.getElementById(id); }
+    function dash(v) { return (v == null ? '' : String(v)).trim() || '-'; }
+    function setText(id, v) { $(id).textContent = dash(v); }
+    function notice(msg) { if (typeof showNotice === 'function') showNotice(msg); else alert(msg); }
+    function addRow(tbody, cells) {
+        var tr = document.createElement('tr');
+        cells.forEach(function (c, i) {
+            var td = document.createElement('td');
+            td.textContent = dash(c);
+            if (i === 0 && cells.length === 3 && tbody.id === 'sumBwItems') td.style.textAlign = 'center';
+            tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+    }
+
+    /* ---------- Borrow ---------- */
+    window.confirmBorrowAndPrint = async function () {
+        if (!validateBorrowForm()) return;
+        var d = collectBorrowData();                       // from script.js: current form values
+        if (!d.items.length) { notice('Scan or add at least one item first.'); return; }
+        var problem = borrowFormProblem(d);
+        if (problem) { notice(problem); return; }
+
+        var btn = $('confirmBtn');
+        if (btn) btn.disabled = true;
+        var saved = false;
+        try {
+            var res = await fetch('/confirmborrow', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d)
+            });
+            var text = await res.text(), result;
+            try { result = JSON.parse(text); } catch (e) { throw new Error('The server returned an unexpected response.'); }
+            if (!res.ok || !result.success) throw new Error(result.error || 'Borrowing failed');
+
+            saved = true;
+            setText('sumBwName', d.name);
+            setText('sumBwRole', d.role);
+            setText('sumBwID', result.borrowerID || d.studentid);
+            setText('sumBwEmail', d.email);
+            setText('sumBwInstitute', d.institute);
+            setText('sumBwContact', d.contact);
+            setText('sumBwDateB', d.dateB);
+            setText('sumBwDateR', d.dateR);
+            setText('sumBwRemarks', d.remarks);
+            setText('sumBwBorrowerSign', d.name);
+            setText('sumBwApprovedSign', d.approvedBy);
+            var body = $('sumBwItems'); body.innerHTML = '';
+            d.items.forEach(function (it, i) { addRow(body, [i + 1, it.Type, it.Code]); });
+
+            closeForm('borrowForm');
+            openForm('borrowSummary');
+        } catch (err) {
+            console.error(err);
+            notice(err.message);
+        } finally {
+            if (btn && !saved) btn.disabled = false;
+        }
+    };
+
+    window.printBorrowSummary = function () {
+        printSection('printableBorrow', "Borrower's Form", `
+            .bk-sign { display: flex; justify-content: space-between; gap: 20px; margin-top: 60px; }
+            .bk-sign > div { flex: 1; text-align: center; }
+            .bk-sign .bk-name { min-height: 18px; font-weight: bold; }
+            .bk-sign .bk-line { border-top: 1px solid #000; padding-top: 4px; }
+            tr { page-break-inside: avoid; }`);
+    };
+
+    /* ---------- Requisition ---------- */
+    function showRequisitionSummary(fd, result) {
+        var g = function (n) { return (fd.get(n) || '').toString().trim(); };
+        setText('sumRqName', g('BorrowerName'));
+        setText('sumRqRole', g('Role'));
+        setText('sumRqID', (result && result.borrowerID) || g('StudentID'));
+        setText('sumRqEmail', g('Email'));
+        setText('sumRqContact', g('Contact'));
+        setText('sumRqInstitute', g('Institute'));
+        setText('sumRqCourse', g('CourseSection'));
+        setText('sumRqExp', g('ExperimentNo'));
+        setText('sumRqGroup', g('GroupNo'));
+        setText('sumRqTitle', g('Title'));
+        setText('sumRqLeader', g('GroupLeader'));
+        setText('sumRqDateB', g('DateBorrowed'));
+        setText('sumRqDateR', g('ExpectedReturnDate'));
+        setText('sumRqNoted', g('NotedBy'));
+        setText('sumRqReceived', g('ReceivedBy'));
+        setText('sumRqIssued', g('IssuedBy'));
+
+        var list = $('sumRqMembers'); list.innerHTML = '';
+        fd.getAll('member[]').map(function (m) { return m.trim(); }).filter(Boolean).forEach(function (m) {
+            var li = document.createElement('li'); li.textContent = m; list.appendChild(li);
+        });
+
+        var body = $('sumRqItems'); body.innerHTML = '';
+        var qty = fd.getAll('quantity'), names = fd.getAll('itemName'),
+            desc = fd.getAll('description'), codes = fd.getAll('itemCodes');
+        names.forEach(function (n, i) {
+            if (!n.trim()) return;
+            var c = (codes[i] || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+            addRow(body, [c.length || qty[i], c.length ? n.trim() + ' (' + c.join(', ') + ')' : n.trim(), desc[i]]);
+        });
+
+        closeForm('requisitionForm');
+        openForm('requisitionSummary');
+    }
+
+    window.printRequisitionSummary = function () {
+        printSection('printableRequisition', 'Requisition Form', `
+            .bk-sign { display: flex; justify-content: space-between; gap: 20px; margin-top: 60px; }
+            .bk-sign > div { flex: 1; text-align: center; }
+            .bk-sign .bk-name { min-height: 18px; font-weight: bold; }
+            .bk-sign .bk-line { border-top: 1px solid #000; padding-top: 4px; }
+            tr { page-break-inside: avoid; }`);
+    };
+
+    function hookRequisitionSubmit() {
+        var form = document.querySelector('#requisitionForm form');
+        if (!form) return;
+        // registered after script.js's own listener, so its item-code checks run first
+        form.addEventListener('submit', async function (e) {
+            if (e.defaultPrevented) return;
+            e.preventDefault();
+            var btn = form.querySelector('button[type="submit"]');
+            if (btn) btn.disabled = true;
+            var saved = false;
+            try {
+                var fd = new FormData(form);
+                var res = await fetch(form.action, { method: 'POST', body: fd, headers: { 'X-Requested-With': 'fetch' } });
+                if (res.ok) {
+                    var result = {};
+                    try { result = await res.json(); } catch (err) {}
+                    saved = true;
+                    showRequisitionSummary(fd, result);
+                } else {
+                    notice((await res.text()) || 'Failed to submit the requisition.');
+                }
+            } catch (err) {
+                console.error(err);
+                notice('Something went wrong. Please try again.');
+            } finally {
+                if (btn && !saved) btn.disabled = false;
+            }
+        });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hookRequisitionSubmit);
+    else hookRequisitionSubmit();
+})();
+</script>
+
 <style>
     .stock-cell { text-align:center; }
     .stock-none-btn { background:#fdeaea; color:#b3261e; border:1px solid #e8b4b0; border-radius:12px;
@@ -1923,6 +2231,109 @@
     </div>
 </div>
 
+
+<!-- ===== Requisition: pick role + ID, then auto-fill the borrower (same as the Borrow Form) ===== -->
+<style>
+    /* red * on the ID label while the role is Student (the ID is only mandatory for students) */
+    #borrowForm:has(#Role option[value="Student"]:checked) #idLabel::after,
+    #requisitionForm:has(#reqRole option[value="Student"]:checked) #reqIdLabel::after {
+        content: " *"; color: #c62828; font-weight: 700;
+    }
+</style>
+<script>
+(function () {
+    var ROLE_TEXT = {
+        Student: { id: "Student ID:", ph: "Enter student ID", note: "" },
+        Teacher: { id: "Employee / Faculty ID (optional):", ph: "Leave blank if none",
+                   note: "Teachers do not need a student ID. If left blank, the system reuses this teacher's record or makes an ID (TCH-0001)." },
+        Others:  { id: "ID (optional):", ph: "Leave blank if none",
+                   note: "For visitors or staff. If left blank, the system makes an ID (OTH-0001)." }
+    };
+    function $(id) { return document.getElementById(id); }
+    function notice(msg) { if (typeof showNotice === 'function') showNotice(msg); else alert(msg); }
+    function iso(d) {
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    window.applyReqCheckRole = function () {
+        $('reqCheckIdLabel').textContent = $('reqCheckRole').value === 'Student' ? 'Student ID:' : 'ID (leave blank if none):';
+    };
+
+    window.applyReqRole = function () {
+        var role = $('reqRole').value, t = ROLE_TEXT[role] || ROLE_TEXT.Student;
+        $('reqIdLabel').textContent = t.id;
+        $('reqStudentID').placeholder = t.ph;
+        $('reqRoleNote').textContent = t.note;
+        $('reqStudentID').required = (role === 'Student');
+    };
+
+    window.openReqCheck = function () {
+        $('reqCheckRole').value = 'Student';
+        $('reqCheckStudentID').value = '';
+        applyReqCheckRole();
+        openForm('reqCheckID');
+        $('reqCheckStudentID').focus();
+    };
+
+    function fillBorrower(data) {
+        var set = function (id, v) { $(id).value = v || ''; };
+        set('reqName', data ? data.name : '');
+        set('reqEmail', data ? data.email : '');
+        set('reqInstitute', data ? data.department : '');
+        set('reqContact', data ? data.contact : '');
+        ['reqName', 'reqEmail', 'reqInstitute', 'reqContact', 'reqStudentID'].forEach(function (id) {
+            var el = $(id);
+            el.classList.remove('field-invalid');
+            if (el._warn) { el._warn.remove(); el._warn = null; }
+        });
+    }
+
+    function openRequisition(role, id, data) {
+        closeForm('reqCheckID');
+        openForm('requisitionForm');
+        $('reqRole').value = (data && data.role) || role;
+        applyReqRole();
+        $('reqStudentID').value = id;
+        fillBorrower(data);
+
+        // same default dates as the Borrow Form: today, return in 7 days
+        var b = document.querySelector('#requisitionForm [name="DateBorrowed"]');
+        var r = document.querySelector('#requisitionForm [name="ExpectedReturnDate"]');
+        var now = new Date(), back = new Date(); back.setDate(back.getDate() + 7);
+        if (b && !b.value) b.value = iso(now);
+        if (r && !r.value) r.value = iso(back);
+        (data ? $('reqEmail') : $('reqName')).focus();
+    }
+
+    window.reqCheckNext = function () {
+        var role = $('reqCheckRole').value, id = $('reqCheckStudentID').value.trim();
+        if (role === 'Student' && !id) { notice('Please enter the student ID.'); return; }
+        if (!id) { openRequisition(role, '', null); return; }          // teacher / others without an ID
+
+        fetch('/get_student/' + encodeURIComponent(id))
+            .then(function (res) { return res.json(); })
+            .then(function (data) { openRequisition(role, id, data.success ? data : null); })
+            .catch(function () { openRequisition(role, id, null); });
+    };
+
+    // fixing the ID inside the form refreshes the borrower details
+    window.reqLookupBorrower = function () {
+        var id = $('reqStudentID').value.trim();
+        if (!id) return;
+        fetch('/get_student/' + encodeURIComponent(id))
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+                if (!data.success) return;
+                $('reqRole').value = data.role || $('reqRole').value;
+                applyReqRole();
+                fillBorrower(data);
+            })
+            .catch(function () {});
+    };
+
+    applyReqRole();
+})();
+</script>
 
 <!-- ===== Required-field warnings ===== -->
 <style>
@@ -2034,7 +2445,6 @@
         while (label && label.tagName !== 'LABEL') label = label.previousElementSibling;
         addStar(label);
     });
-    addStar(document.getElementById('idLabel'));          // Student ID (students only)
     var itemBox = document.getElementById('itemBox');
     addStar(itemBox && itemBox.parentNode.querySelector('label'));
 

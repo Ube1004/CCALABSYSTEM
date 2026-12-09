@@ -3321,6 +3321,14 @@ def submit_requisition():
         receivedBy = request.form.get('ReceivedBy', '').strip()
         issuedBy = request.form.get('IssuedBy', '').strip()
 
+        # Borrower (auto-filled on the form from the student / employee ID)
+        role = request.form.get('Role', '').strip() or "Student"
+        studentid = request.form.get('StudentID', '').strip()
+        borrowerName = request.form.get('BorrowerName', '').strip()
+        borrowerEmail = request.form.get('Email', '').strip()
+        institute = request.form.get('Institute', '').strip()
+        contact = request.form.get('Contact', '').strip()
+
 
         # Group members
         members = [
@@ -3340,6 +3348,17 @@ def submit_requisition():
         # Validate required fields
         if not courseSection or not dateBorrowed or not members:
             return "Please complete the required fields and members.", 400
+
+        if role not in BORROWER_ROLES:
+            return "Please choose Student, Teacher or Others.", 400
+        if role == "Student" and not studentid:
+            return "A student ID is required for students.", 400
+        if not borrowerName:
+            return "Please enter the borrower's name.", 400
+        if not valid_name(borrowerName):
+            return NAME_ERROR.format(label="Name"), 400
+        if not valid_contact(contact):
+            return CONTACT_ERROR, 400
 
         for label, value in (("Noted by", notedBy), ("Received by", receivedBy),
                              ("Issued by", issuedBy)):
@@ -3405,9 +3424,16 @@ def submit_requisition():
         cursor.execute("BEGIN")
 
 
+        # Save / refresh the borrower exactly like a borrow does
+        studentid = resolve_borrower_id(cursor, studentid, borrowerName, role)
+        checkStudent(cursor, studentid, borrowerName, borrowerEmail, institute, contact, role)
+
+
         # Save main requisition
         cursor.execute("""
             INSERT INTO Requisition (
+                SchoolID,
+                Role,
                 CourseSection,
                 ExperimentNo,
                 GroupNo,
@@ -3419,8 +3445,10 @@ def submit_requisition():
                 ReceivedBy,
                 IssuedBy
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
+            studentid,
+            role,
             courseSection,
             experimentNo,
             groupNo,
@@ -3489,7 +3517,10 @@ def submit_requisition():
         conn.commit()
 
 
-        return redirect(url_for('requisition_records'))
+        if request.headers.get('X-Requested-With') == 'fetch':
+            # the form shows its printable summary, then sends the user to the Forms page
+            return jsonify(success=True, requisitionID=requisitionID, borrowerID=studentid)
+        return redirect(url_for('broken'))     # the Forms page builds all the data it needs
 
 
     except sqlite3.Error:
@@ -3730,6 +3761,8 @@ def init_schema_v2():
         # Requisition: expected return + actual return
         add("Requisition", "ExpectedReturnDate", "TEXT")
         add("Requisition", "DateReturned", "TEXT")
+        add("Requisition", "SchoolID", "TEXT")      # who requisitioned (links to Borrower)
+        add("Requisition", "Role", "TEXT")
 
         # Breakage: payment tracking
         add("BreakageReport", "expectedPayDate", "TEXT")
